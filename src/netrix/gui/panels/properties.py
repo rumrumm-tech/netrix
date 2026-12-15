@@ -35,6 +35,7 @@ from netrix.app.commands import (
     AddSvi,
     AssignAccessVlan,
     Command,
+    MarkReviewed,
     RemoveInterface,
     RenameDevice,
     SetDefaultGateway,
@@ -115,6 +116,7 @@ class PropertiesPanel(QWidget):
         for row in ((self.model_label,), (self.hostname_row_label, self.hostname_edit),
                     (self.gateway_row_label, self.gateway_edit)):
             self.form.addRow(*row)
+        self._build_review_row()
         self._build_host_vlan_row()
 
         self.table = QTableWidget(0, 3)
@@ -156,6 +158,14 @@ class PropertiesPanel(QWidget):
         layout.addLayout(actions)
         layout.addWidget(self._build_interface_box())
         return page
+
+    def _build_review_row(self) -> None:
+        self.reviewed_button = QPushButton()
+        self.reviewed_button.setObjectName("markReviewed")
+        self.reviewed_button.clicked.connect(
+            lambda: self.command_requested.emit(MarkReviewed(self.device_id))
+            if self.device_id else None)
+        self.form.addRow(self.reviewed_button)
 
     def _build_host_vlan_row(self) -> None:
         """End devices choose their VLAN directly; it sets the switch port they plug into."""
@@ -231,6 +241,9 @@ class PropertiesPanel(QWidget):
         details = definition.display_name
         if ios is not None:
             details += f"\nIOS {ios.version}"
+        if device.origin.needs_review:
+            details += "\n⚠ " + self.tr("Recognised from an image: check the name, model and cables.")  # noqa: E501
+        self.reviewed_button.setVisible(device.origin.needs_review)
         self.model_label.setText(details)
         if not self.hostname_edit.hasFocus():
             self.hostname_edit.setText(device.hostname)
@@ -520,6 +533,7 @@ class PropertiesPanel(QWidget):
         self.hostname_row_label.setText(self.tr("Hostname"))
         self.gateway_row_label.setText(self.tr("Default gateway"))
         self.host_vlan_label.setText(self.tr("VLAN"))
+        self.reviewed_button.setText(self.tr("I Checked It"))
         self.table.setHorizontalHeaderLabels([self.tr("Interface"), self.tr("Address / VLAN"),
                                               self.tr("Connected to")])
         self.up_check.setText(self.tr("Enabled (no shutdown)"))

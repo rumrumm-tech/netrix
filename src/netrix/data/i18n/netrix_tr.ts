@@ -1628,196 +1628,201 @@
     </message>
     <message>
         <location filename="../../gui/messages.py" line="42"/>
+        <source>Mark as Checked</source>
+        <translation>Kontrol Edildi Olarak İşaretle</translation>
+    </message>
+    <message>
+        <location filename="../../gui/messages.py" line="43"/>
         <source>Assign VLAN</source>
         <translation>VLAN Ata</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="43"/>
+        <location filename="../../gui/messages.py" line="44"/>
         <source>Set Trunks Automatically</source>
         <translation>Trunk&apos;ları Otomatik Ayarla</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="51"/>
+        <location filename="../../gui/messages.py" line="52"/>
         <source>The hostname “%1” is already used by another device.</source>
         <translation>“%1” cihaz adı başka bir cihaz tarafından kullanılıyor.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="54"/>
+        <location filename="../../gui/messages.py" line="55"/>
         <source>The device no longer exists.</source>
         <translation>Cihaz artık mevcut değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="55"/>
+        <location filename="../../gui/messages.py" line="56"/>
         <source>%1 has no interface %2.</source>
         <translation>%1 cihazında %2 arayüzü yok.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="56"/>
+        <location filename="../../gui/messages.py" line="57"/>
         <source>The connection no longer exists.</source>
         <translation>Bağlantı artık mevcut değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="57"/>
+        <location filename="../../gui/messages.py" line="58"/>
         <source>The device model %1 is not in the library.</source>
         <translation>%1 cihaz modeli kütüphanede yok.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="60"/>
+        <location filename="../../gui/messages.py" line="61"/>
         <source>VLAN %1 does not exist.</source>
         <translation>VLAN %1 tanımlı değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="61"/>
+        <location filename="../../gui/messages.py" line="62"/>
         <source>%1 %2 is already connected.</source>
         <translation>%1 %2 zaten bağlı.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="62"/>
+        <location filename="../../gui/messages.py" line="63"/>
         <source>%1 %2 is not a physical port.</source>
         <translation>%1 %2 fiziksel bir port değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="63"/>
+        <location filename="../../gui/messages.py" line="64"/>
         <source>A port cannot be connected to itself.</source>
         <translation>Bir port kendisine bağlanamaz.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="66"/>
+        <location filename="../../gui/messages.py" line="67"/>
         <source>%1 %2 is not a switch port.</source>
         <translation>%1 %2 bir switch portu değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="67"/>
+        <location filename="../../gui/messages.py" line="68"/>
         <source>%1 has no default gateway setting.</source>
         <translation>%1 cihazında varsayılan ağ geçidi ayarı yok.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="68"/>
+        <location filename="../../gui/messages.py" line="69"/>
         <source>The module cannot be changed: %1</source>
         <translation>Modül değiştirilemiyor: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="69"/>
+        <location filename="../../gui/messages.py" line="70"/>
         <source>Invalid value for %1: %2</source>
         <translation>%1 için geçersiz değer: %2</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="70"/>
+        <location filename="../../gui/messages.py" line="71"/>
         <source>The change would break the topology: %1</source>
         <translation>Bu değişiklik topolojiyi bozar: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="73"/>
+        <location filename="../../gui/messages.py" line="74"/>
         <source>%1 does not support this setting.</source>
         <translation>%1 bu ayarı desteklemiyor.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="76"/>
+        <location filename="../../gui/messages.py" line="77"/>
         <source>%1 already has %2.</source>
         <translation>%1 cihazında %2 zaten var.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="77"/>
+        <location filename="../../gui/messages.py" line="78"/>
         <source>%1 %2 cannot carry sub-interfaces.</source>
         <translation>%1 %2 alt arayüz taşıyamaz.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="80"/>
+        <location filename="../../gui/messages.py" line="81"/>
         <source>%1 already has a sub-interface for VLAN %2 on this port.</source>
         <translation>%1 cihazında bu port üzerinde VLAN %2 için zaten bir alt arayüz var.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="83"/>
+        <location filename="../../gui/messages.py" line="84"/>
         <source>%1 already has this route to %2.</source>
         <translation>%1 cihazında %2 için bu rota zaten var.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="84"/>
+        <location filename="../../gui/messages.py" line="85"/>
         <source>The route no longer exists.</source>
         <translation>Rota artık mevcut değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="85"/>
+        <location filename="../../gui/messages.py" line="86"/>
         <source>%1 %2 is part of the device and cannot be deleted.</source>
         <translation>%1 %2 cihazın bir parçası, silinemez.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="88"/>
+        <location filename="../../gui/messages.py" line="89"/>
         <source>No IOS configuration was found in the text.</source>
         <translation>Metinde IOS yapılandırması bulunamadı.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="91"/>
+        <location filename="../../gui/messages.py" line="92"/>
         <source>Could not tell the model of %1 from its interfaces; choose the model.</source>
         <translation>%1 cihazının modeli arayüzlerinden anlaşılamadı; modeli seçin.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="94"/>
+        <location filename="../../gui/messages.py" line="95"/>
         <source>The configuration could not be applied: %1</source>
         <translation>Yapılandırma uygulanamadı: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="121"/>
+        <location filename="../../gui/messages.py" line="122"/>
         <source>The change could not be made (%1).</source>
         <translation>Değişiklik yapılamadı (%1).</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="132"/>
+        <location filename="../../gui/messages.py" line="133"/>
         <source>Copper straight-through</source>
         <translation>Bakır düz</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="135"/>
+        <location filename="../../gui/messages.py" line="136"/>
         <source>Copper cross-over</source>
         <translation>Bakır çapraz</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="136"/>
+        <location filename="../../gui/messages.py" line="137"/>
         <source>Serial DCE/DTE</source>
         <translation>Seri DCE/DTE</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="137"/>
+        <location filename="../../gui/messages.py" line="138"/>
         <source>Fiber</source>
         <translation>Fiber</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="138"/>
+        <location filename="../../gui/messages.py" line="139"/>
         <source>Console</source>
         <translation>Konsol</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="139"/>
+        <location filename="../../gui/messages.py" line="140"/>
         <source>Wireless</source>
         <translation>Kablosuz</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="146"/>
+        <location filename="../../gui/messages.py" line="147"/>
         <source>Serial ports are connected with a serial cable; the first end you chose is the DCE and provides the clock rate.</source>
         <translation>Seri portlar seri kabloyla bağlanır; seçtiğiniz ilk uç DCE&apos;dir ve saat hızını (clock rate) sağlar.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="151"/>
+        <location filename="../../gui/messages.py" line="152"/>
         <source>Fiber ports need a fiber cable.</source>
         <translation>Fiber portlar fiber kablo gerektirir.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="152"/>
+        <location filename="../../gui/messages.py" line="153"/>
         <source>Both ends are the same kind of port (e.g. router–PC or switch–switch), so the transmit and receive pairs must cross.</source>
         <translation>İki uç da aynı tür port (ör. router–PC veya switch–switch), bu yüzden gönderme ve alma çiftleri çaprazlanmalıdır.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="157"/>
+        <location filename="../../gui/messages.py" line="158"/>
         <source>A switch connects to a router or end device with a straight-through cable.</source>
         <translation>Switch, router&apos;a veya uç cihaza düz kabloyla bağlanır.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="165"/>
+        <location filename="../../gui/messages.py" line="166"/>
         <source>This port does not take a cable.</source>
         <translation>Bu porta kablo takılmaz.</translation>
     </message>
     <message>
-        <location filename="../../gui/messages.py" line="168"/>
+        <location filename="../../gui/messages.py" line="169"/>
         <source>These ports use different media and cannot be connected.</source>
         <translation>Bu portlar farklı ortam kullanıyor, birbirine bağlanamaz.</translation>
     </message>
@@ -1901,207 +1906,217 @@
 <context>
     <name>PropertiesPanel</name>
     <message>
-        <location filename="../../gui/panels/properties.py" line="263"/>
+        <location filename="../../gui/panels/properties.py" line="245"/>
+        <source>Recognised from an image: check the name, model and cables.</source>
+        <translation>Görüntüden tanındı: adı, modeli ve kabloları kontrol edin.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/panels/properties.py" line="276"/>
         <source>VLAN %1</source>
         <translation>VLAN %1</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="308"/>
+        <location filename="../../gui/panels/properties.py" line="321"/>
         <source>Plug it into a switch port to choose its VLAN.</source>
         <translation>VLAN seçmek için cihazı bir switch portuna bağlayın.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="314"/>
+        <location filename="../../gui/panels/properties.py" line="327"/>
         <source>VLAN 1 (default)</source>
         <translation>VLAN 1 (varsayılan)</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="322"/>
+        <location filename="../../gui/panels/properties.py" line="335"/>
         <source>(the port is a trunk)</source>
         <translation>(port trunk modunda)</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="325"/>
+        <location filename="../../gui/panels/properties.py" line="338"/>
         <source>Sets %1 %2 to access mode on this VLAN.</source>
         <translation>%1 %2 portunu bu VLAN&apos;da erişim moduna alır.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="344"/>
+        <location filename="../../gui/panels/properties.py" line="357"/>
         <source>Cable: %1</source>
         <translation>Kablo: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="347"/>
+        <location filename="../../gui/panels/properties.py" line="360"/>
         <source>DCE end: %1</source>
         <translation>DCE ucu: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="369"/>
+        <location filename="../../gui/panels/properties.py" line="382"/>
         <source>Select an interface</source>
         <translation>Bir arayüz seçin</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="402"/>
+        <location filename="../../gui/panels/properties.py" line="415"/>
         <source>A hostname may only contain ASCII letters, digits and &apos;-&apos;. Suggestion: %1</source>
         <translation>Cihaz adı yalnızca ASCII harf, rakam ve &apos;-&apos; içerebilir. Öneri: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="415"/>
+        <location filename="../../gui/panels/properties.py" line="428"/>
         <source>“%1” is not a valid IPv4 address.</source>
         <translation>“%1” geçerli bir IPv4 adresi değil.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="438"/>
+        <location filename="../../gui/panels/properties.py" line="451"/>
         <source>Invalid VLAN list: %1</source>
         <translation>Geçersiz VLAN listesi: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="450"/>
+        <location filename="../../gui/panels/properties.py" line="463"/>
         <source>Invalid IP address: %1</source>
         <translation>Geçersiz IP adresi: %1</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="483"/>
+        <location filename="../../gui/panels/properties.py" line="496"/>
         <source>Add Sub-interface</source>
         <translation>Alt Arayüz Ekle</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="484"/>
+        <location filename="../../gui/panels/properties.py" line="497"/>
         <source>VLAN for the new sub-interface of %1:</source>
         <translation>%1 için yeni alt arayüzün VLAN&apos;ı:</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="493"/>
+        <location filename="../../gui/panels/properties.py" line="506"/>
         <source>Add VLAN Interface</source>
         <translation>VLAN Arayüzü Ekle</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="494"/>
+        <location filename="../../gui/panels/properties.py" line="507"/>
         <source>VLAN number of the new interface:</source>
         <translation>Yeni arayüzün VLAN numarası:</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="519"/>
+        <location filename="../../gui/panels/properties.py" line="532"/>
         <source>Select a device or connection to see its properties.</source>
         <translation>Özelliklerini görmek için bir cihaz veya bağlantı seçin.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="520"/>
+        <location filename="../../gui/panels/properties.py" line="533"/>
         <source>Hostname</source>
         <translation>Cihaz adı</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="521"/>
+        <location filename="../../gui/panels/properties.py" line="534"/>
         <source>Default gateway</source>
         <translation>Varsayılan ağ geçidi</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="522"/>
+        <location filename="../../gui/panels/properties.py" line="535"/>
         <source>VLAN</source>
         <translation>VLAN</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="523"/>
+        <location filename="../../gui/panels/properties.py" line="536"/>
+        <source>I Checked It</source>
+        <translation>Kontrol Ettim</translation>
+    </message>
+    <message>
+        <location filename="../../gui/panels/properties.py" line="537"/>
         <source>Interface</source>
         <translation>Arayüz</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="523"/>
+        <location filename="../../gui/panels/properties.py" line="537"/>
         <source>Address / VLAN</source>
         <translation>Adres / VLAN</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="524"/>
+        <location filename="../../gui/panels/properties.py" line="538"/>
         <source>Connected to</source>
         <translation>Bağlı olduğu</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="525"/>
+        <location filename="../../gui/panels/properties.py" line="539"/>
         <source>Enabled (no shutdown)</source>
         <translation>Etkin (no shutdown)</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="526"/>
+        <location filename="../../gui/panels/properties.py" line="540"/>
         <source>IPv4 address</source>
         <translation>IPv4 adresi</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="527"/>
+        <location filename="../../gui/panels/properties.py" line="541"/>
         <source>Description</source>
         <translation>Açıklama</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="528"/>
+        <location filename="../../gui/panels/properties.py" line="542"/>
         <source>Switchport mode</source>
         <translation>Switchport modu</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="529"/>
+        <location filename="../../gui/panels/properties.py" line="543"/>
         <source>Access VLAN</source>
         <translation>Erişim VLAN&apos;ı</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="530"/>
+        <location filename="../../gui/panels/properties.py" line="544"/>
         <source>Native VLAN</source>
         <translation>Native VLAN</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="531"/>
+        <location filename="../../gui/panels/properties.py" line="545"/>
         <source>Allowed VLANs</source>
         <translation>İzin verilen VLAN&apos;lar</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="532"/>
+        <location filename="../../gui/panels/properties.py" line="546"/>
         <source>Empty: all VLANs. Example: 10,20-30. “none”: no VLAN.</source>
         <translation>Boş: tüm VLAN&apos;lar. Örnek: 10,20-30. “none”: hiçbir VLAN.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="534"/>
+        <location filename="../../gui/panels/properties.py" line="548"/>
         <source>IP routing (ip routing)</source>
         <translation>IP yönlendirme (ip routing)</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="535"/>
+        <location filename="../../gui/panels/properties.py" line="549"/>
         <source>Static Routes and OSPF…</source>
         <translation>Statik Rotalar ve OSPF…</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="536"/>
+        <location filename="../../gui/panels/properties.py" line="550"/>
         <source>Add Sub-interface…</source>
         <translation>Alt Arayüz Ekle…</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="537"/>
+        <location filename="../../gui/panels/properties.py" line="551"/>
         <source>Add VLAN Interface…</source>
         <translation>VLAN Arayüzü Ekle…</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="538"/>
+        <location filename="../../gui/panels/properties.py" line="552"/>
         <source>Delete Interface</source>
         <translation>Arayüzü Sil</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="539"/>
+        <location filename="../../gui/panels/properties.py" line="553"/>
         <source>Apply</source>
         <translation>Uygula</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="540"/>
+        <location filename="../../gui/panels/properties.py" line="554"/>
         <source>Dynamic auto</source>
         <translation>Dinamik otomatik</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="540"/>
+        <location filename="../../gui/panels/properties.py" line="554"/>
         <source>Dynamic desirable</source>
         <translation>Dinamik istekli</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="541"/>
+        <location filename="../../gui/panels/properties.py" line="555"/>
         <source>Access</source>
         <translation>Erişim (access)</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/properties.py" line="541"/>
+        <location filename="../../gui/panels/properties.py" line="555"/>
         <source>Trunk</source>
         <translation>Trunk</translation>
     </message>

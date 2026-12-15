@@ -6,10 +6,10 @@ Netrix, ağ topolojisi tasarlama, analiz etme ve Cisco IOS yapılandırması ür
 bir masaüstü uygulamasıdır (Windows ve Linux). Netrix is an open-source desktop application for
 designing and analysing network topologies and generating Cisco IOS configurations.
 
-> **Durum / Status:** v0.1 (ilk önizleme sürümü). Tasarım, doğrulama, CLI üretimi, VLAN,
-> yönlendirme benzetimi, dışa aktarma ve running-config içe aktarma çalışıyor.
-> v0.1 preview: design, validation, CLI generation, VLANs, routing simulation, export and
-> running-config import work.
+> **Durum / Status:** v1.0. Tasarım, doğrulama, CLI üretimi, VLAN, yönlendirme benzetimi,
+> içe/dışa aktarma ve görüntüden topoloji tanıma çalışıyor.
+> v1.0: design, validation, CLI generation, VLANs, routing simulation, import/export and
+> topology recognition from images.
 
 ## İndirme / Download
 

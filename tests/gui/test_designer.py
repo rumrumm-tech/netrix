@@ -646,3 +646,11 @@ def test_topology_from_image(window):
                                             ("Switch0", "PC0"), ("Switch0", "PC1"),
                                             ("Switch1", "PC2"))}
     assert all(d.origin.needs_review for d in project.devices.values())
+    router = next(d for d in project.devices.values() if d.hostname == "Router0")
+    window.scene.clearSelection()
+    window.scene.device_items[router.id].setSelected(True)
+    panel = window.properties_panel
+    assert panel.reviewed_button.isVisible() and "⚠" in panel.model_label.text()
+    panel.reviewed_button.click()
+    assert not project.devices[router.id].origin.needs_review
+    assert not panel.reviewed_button.isVisible()

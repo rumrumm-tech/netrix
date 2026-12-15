@@ -632,3 +632,18 @@ class AutoTrunks(Command):
                 device, name, switchport=switchport.model_copy(
                     update={"mode": "trunk"}).model_dump())
         return Patch(devices=updated)
+
+
+@dataclass(frozen=True)
+class MarkReviewed(Command):
+    """Clear the "needs review" mark of an imported device."""
+
+    device_id: uuid.UUID
+    code = "mark_reviewed"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        if not device.origin.needs_review:
+            return Patch()
+        origin = device.origin.model_copy(update={"needs_review": False})
+        return Patch(devices={device.id: _updated_device(device, origin=origin.model_dump())})

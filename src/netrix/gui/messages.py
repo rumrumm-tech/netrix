@@ -39,6 +39,7 @@ def command_name(code: str | None) -> str:
         "set_ospf": QCoreApplication.translate("Messages", "Change OSPF"),
         "import_running_config": QCoreApplication.translate("Messages", "Import Configuration"),
         "add_recognized_topology": QCoreApplication.translate("Messages", "Topology from Image"),
+        "mark_reviewed": QCoreApplication.translate("Messages", "Mark as Checked"),
         "assign_vlan": QCoreApplication.translate("Messages", "Assign VLAN"),
         "auto_trunks": QCoreApplication.translate("Messages", "Set Trunks Automatically"),
     }
