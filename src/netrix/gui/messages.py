@@ -38,6 +38,7 @@ def command_name(code: str | None) -> str:
         "remove_static_route": QCoreApplication.translate("Messages", "Delete Static Route"),
         "set_ospf": QCoreApplication.translate("Messages", "Change OSPF"),
         "import_running_config": QCoreApplication.translate("Messages", "Import Configuration"),
+        "add_recognized_topology": QCoreApplication.translate("Messages", "Topology from Image"),
         "assign_vlan": QCoreApplication.translate("Messages", "Assign VLAN"),
         "auto_trunks": QCoreApplication.translate("Messages", "Set Trunks Automatically"),
     }

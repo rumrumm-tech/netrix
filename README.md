@@ -34,6 +34,10 @@ Windows installer, a portable Windows zip, a Debian package and a Linux zip.
   yapıştırarak, birden çok cihaz tek seferde); model, arayüz adlarından tanınır. Packet
   Tracer topolojileri bu yolla aktarılır (Yardım → Packet Tracer'dan Aktarma); şifreli `.pkt`
   dosyaları bilinçli olarak okunmaz.
+- Görüntüden topoloji: ekran görüntüsü ya da çizimdeki cihaz adlarını (Router0, SW1, PC2…) ve
+  bağlantı çizgilerini tanır; sonucu eklemeden önce gözden geçirirsiniz. Tamamen çevrimdışı ve
+  ücretsizdir (RapidOCR + ONNX Runtime + OpenCV); `netrix --recognize resim.png` komut satırında
+  da çalışır
 - Dışa aktarma: PNG/SVG topoloji görüntüsü, yapılandırma paketi (ZIP), HTML/PDF rapor,
   CSV adres tablosu
 - Türkçe ve İngilizce arayüz
@@ -64,6 +68,9 @@ python3.12 -m venv .venv
 .venv/bin/lint-imports              # katman kuralları / layer rules
 python tools/i18n.py                # çevirileri güncelle ve derle / update + compile translations
 python tools/build.py               # PyInstaller paketi / PyInstaller bundle
+# görüntü tanıma (isteğe bağlı) / image recognition (optional):
+.venv/bin/pip install -r requirements-vision.txt
+.venv/bin/pip install --no-deps rapidocr-onnxruntime==1.4.4
 ```
 
 Mimari kararlar için `docs/adr/` klasörüne bakın. See `docs/adr/` for architecture decisions.

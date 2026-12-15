@@ -23,6 +23,7 @@ from netrix.app.commands import (
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import CableType, Endpoint, Point
+from netrix.core.vision import recognize as vision
 from netrix.gui.dialogs.vlan_ports import VlanPortsDialog
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.main_window import MainWindow
@@ -619,3 +620,40 @@ def test_paste_several_devices_and_packet_tracer_files(window, tmp_path):
     assert "running-config" in window.pt_guide_box.text()
     window.pt_guide_box.close()
     assert len(window.service.project.devices) == 2
+
+
+@pytest.mark.skipif(not vision.available(), reason="image recognition packages not installed")
+def test_topology_from_image_round_trip(window, tmp_path):
+    """Draw a lab, export it as PNG, and recognise it again in an empty project."""
+    r = window.add_device("cisco.isr.2911", Point(x=200, y=0))
+    s0 = window.add_device("cisco.catalyst.2960-24tt", Point(x=200, y=200))
+    s1 = window.add_device("cisco.catalyst.2960-24tt", Point(x=500, y=200))
+    pcs = [window.add_device("generic.pc", Point(x=x, y=400)) for x in (0, 200, 400)]
+    window.connect_ports(r, "GigabitEthernet0/0", s0, "GigabitEthernet0/1")
+    window.connect_ports(s0, "GigabitEthernet0/2", s1, "GigabitEthernet0/1")
+    window.connect_ports(pcs[0], "FastEthernet0", s0, "FastEthernet0/1")
+    window.connect_ports(pcs[1], "FastEthernet0", s0, "FastEthernet0/2")
+    window.connect_ports(pcs[2], "FastEthernet0", s1, "FastEthernet0/1")
+    image = tmp_path / "lab.png"
+    window.ask_export_path = lambda _kind: image
+    assert window.export("png")
+    window.new_project()
+    window.ask_image_file = lambda: image
+    seen = {}
+
+    def review(recognition):
+        seen["names"] = {d.hostname for d in recognition.devices}
+        rows = [(i, d.hostname, d.model_ref) for i, d in enumerate(recognition.devices)]
+        return rows, True
+
+    window.review_recognition = review
+    assert window.import_image()
+    assert seen["names"] == {"Router0", "Switch0", "Switch1", "PC0", "PC1", "PC2"}
+    project = window.service.project
+    assert len(project.devices) == 6
+    by_id = {d.id: d.hostname for d in project.devices.values()}
+    pairs = {frozenset((by_id[link.a.device_id], by_id[link.b.device_id]))
+             for link in project.links.values()}
+    assert pairs == {frozenset(p) for p in (("Router0", "Switch0"), ("Switch0", "Switch1"),
+                                            ("Switch0", "PC0"), ("Switch0", "PC1"),
+                                            ("Switch1", "PC2"))}

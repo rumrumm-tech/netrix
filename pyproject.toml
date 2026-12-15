@@ -110,3 +110,7 @@ name = "Core and app never import Qt"
 type = "forbidden"
 source_modules = ["netrix.core", "netrix.app"]
 forbidden_modules = ["PySide6", "shiboken6"]
+
+[[tool.mypy.overrides]]
+module = ["rapidocr_onnxruntime", "rapidocr_onnxruntime.*", "cv2", "cv2.*"]
+ignore_missing_imports = true

@@ -38,6 +38,7 @@ from netrix.app.commands import (
     RemoveSelection,
 )
 from netrix.app.commands import MoveDevices as MoveDevicesCommand
+from netrix.app.image_import import AddRecognizedTopology, ProposedDevice
 from netrix.app.project_service import ProjectService
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.analysis.cabling import (
@@ -56,12 +57,15 @@ from netrix.core.library import DeviceRegistry
 from netrix.core.model import Device, Endpoint, Interface, Point
 from netrix.core.model.patch import ChangeSet
 from netrix.core.validation import Finding, Severity, summarize, validate
+from netrix.core.vision import recognize as vision
+from netrix.core.vision.recognize import Recognition
 from netrix.gui import export
 from netrix.gui.analysis_text import matrix_text, ping_text, routing_table_text
 from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
 from netrix.gui.dialogs.cli_import import CliImportDialog
+from netrix.gui.dialogs.image_import import ImageImportDialog
 from netrix.gui.dialogs.ping import PingDialog
 from netrix.gui.dialogs.routing import RoutingDialog
 from netrix.gui.explain import render_config
@@ -183,6 +187,7 @@ class MainWindow(QMainWindow):
         self.act_import_files = self._action(None, "Ctrl+I")
         self.act_import_paste = self._action(None, "Ctrl+Shift+I")
         self.act_pt_guide = self._action(None)
+        self.act_import_image = self._action(None)
         self.act_export = self._action(sp.SP_ArrowUp)
         self.act_export_png = self._action(None, "Ctrl+E")
         self.act_export_svg = self._action(None)
@@ -239,7 +244,8 @@ class MainWindow(QMainWindow):
                                      self.act_export_csv])
         self.act_export.setMenu(self.menu_export)
         self.menu_import = QMenu(self)
-        self.menu_import.addActions([self.act_import_files, self.act_import_paste])
+        self.menu_import.addActions([self.act_import_files, self.act_import_paste,
+                                     self.act_import_image])
         self.menu_import.addSeparator()
         self.menu_import.addAction(self.act_pt_guide)
         self.act_import.setMenu(self.menu_import)
@@ -327,6 +333,7 @@ class MainWindow(QMainWindow):
         self.act_import_files.triggered.connect(self.import_config_files)
         self.act_import_paste.triggered.connect(self.paste_config)
         self.act_pt_guide.triggered.connect(lambda _=False: self.show_pt_guide())
+        self.act_import_image.triggered.connect(self.import_image)
         for action, kind in ((self.act_export_png, "png"), (self.act_export_svg, "svg"),
                              (self.act_export_configs, "zip"), (self.act_export_html, "html"),
                              (self.act_export_pdf, "pdf"), (self.act_export_csv, "csv")):
@@ -708,6 +715,77 @@ class MainWindow(QMainWindow):
             self.focus_device(plans[-1].device_id)
         return plans
 
+    def ask_image_file(self) -> Path | None:
+        """Ask for a picture of a topology (tests replace this)."""
+        name, _ = QFileDialog.getOpenFileName(
+            self, self.tr("Topology from Image"), "",
+            self.tr("Images (*.png *.jpg *.jpeg *.bmp *.webp)"))
+        return Path(name) if name else None
+
+    def review_recognition(self, recognition: Recognition
+                           ) -> tuple[list[tuple[int, str, str]], bool] | None:
+        """Let the user check the proposals (tests replace this)."""
+        dialog = ImageImportDialog(recognition, self.registry, self)
+        if dialog.exec() != ImageImportDialog.DialogCode.Accepted:
+            return None
+        return dialog.selection()
+
+    def import_image(self) -> bool:
+        if not vision.available():
+            self._show_error(self.tr("Image recognition is not included in this installation."))
+            return False
+        path = self.ask_image_file()
+        recognition = self._recognize(path) if path is not None else None
+        if recognition is None:
+            return False
+        answer = self.review_recognition(recognition)
+        if answer is None or not answer[0]:
+            return False
+        rows, with_links = answer
+        command = self._recognized_command(recognition, rows, with_links)
+        planned = command.plan_with_skipped(Context(self.service.project, self.registry))
+        if not self.run_command(command):
+            return False
+        message = self.tr("%1 devices and %2 connections were added from the image. Check them: names, models and ports are guesses.").replace("%1", str(len(command.devices))).replace("%2", str(len(planned[0].links)))  # noqa: E501
+        if planned[1]:
+            message += " " + self.tr("%1 connections were skipped because no free matching ports were left.").replace("%1", str(len(planned[1])))  # noqa: E501
+        self.statusBar().showMessage(message, STATUS_TIMEOUT_MS * 3)
+        self._show_analysis(message)
+        return True
+
+    def _recognize(self, path: Path) -> Recognition | None:
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            recognition = vision.recognize(path)
+        except (vision.ImageReadError, vision.VisionUnavailableError, OSError):
+            recognition = None
+        finally:
+            QApplication.restoreOverrideCursor()
+        if recognition is None:
+            self._show_error(self.tr("The image could not be read."))
+        elif not recognition.devices:
+            self._show_error(self.tr("No device names (such as Router0, SW1 or PC2) were found in the image."))  # noqa: E501
+            return None
+        return recognition
+
+    def _recognized_command(self, recognition: Recognition, rows: list[tuple[int, str, str]],
+                            with_links: bool) -> AddRecognizedTopology:
+        height = vision.typical_label_height(recognition.devices)
+        scale = 14.0 / max(height, 1.0)
+        origin = self._free_position() if self.service.project.devices else Point()
+        left = min(recognition.devices[i].x for i, _n, _m in rows)
+        top = min(recognition.devices[i].y for i, _n, _m in rows)
+        index_of = {row: n for n, (row, _name, _model) in enumerate(rows)}
+        proposals = tuple(
+            ProposedDevice(name, model, Point(
+                x=snap(origin.x + (recognition.devices[i].x - left) * scale),
+                y=snap(origin.y + (recognition.devices[i].y - top) * scale)),
+                recognition.devices[i].confidence)
+            for i, name, model in rows)
+        links = tuple((index_of[link.a], index_of[link.b]) for link in recognition.links
+                      if with_links and link.a in index_of and link.b in index_of)
+        return AddRecognizedTopology(proposals, links)
+
     # --- export ---------------------------------------------------------------------------
 
     def ask_export_path(self, kind: str) -> Path | None:
@@ -955,6 +1033,7 @@ class MainWindow(QMainWindow):
             self.act_import_files: self.tr("Running Configuration from &Files…"),
             self.act_import_paste: self.tr("&Paste Running Configuration…"),
             self.act_pt_guide: self.tr("Import from Packet &Tracer…"),
+            self.act_import_image: self.tr("Topology from &Image…"),
             self.act_export_png: self.tr("Topology Image (&PNG)…"),
             self.act_export_svg: self.tr("Topology Image (&SVG)…"),
             self.act_export_configs: self.tr("&Configuration Bundle (ZIP)…"),
