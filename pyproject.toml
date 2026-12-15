@@ -1,0 +1,111 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "netrix"
+version = "0.0.1"
+description = "Network topology design, analysis and configuration assistant. Design. Connect. Configure."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.14"
+authors = [{ name = "Netrix contributors" }]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: Education",
+    "Intended Audience :: System Administrators",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: English",
+    "Natural Language :: Turkish",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Networking",
+]
+dependencies = [
+    "PySide6>=6.12,<6.13",
+    "pydantic>=2.14,<3",
+    "networkx>=3.7,<4",
+    "jinja2>=3.1,<4",
+    "pyyaml>=6.0,<7",
+    "platformdirs>=4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-qt>=4.5",
+    "hypothesis>=6",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "types-PyYAML",
+    "import-linter>=2.17",
+    "pyinstaller>=6.22",
+]
+
+[project.scripts]
+netrix = "netrix.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/netrix"]
+
+# --- Testing -----------------------------------------------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+markers = ["gui: tests that need a Qt application"]
+qt_api = "pyside6"
+
+# --- Linting -----------------------------------------------------------------
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "A", "SIM", "PL", "RUF", "PTH", "PLW1514"]
+ignore = ["PLR0913", "PLR2004", "RUF001", "RUF002", "RUF003"]
+preview = true
+explicit-preview-rules = true
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "S101"]
+"src/netrix/gui/**" = ["N802"]  # Qt overrides use camelCase
+
+[tool.mypy]
+python_version = "3.12"
+mypy_path = "src"
+packages = ["netrix"]
+plugins = ["pydantic.mypy"]
+warn_unused_ignores = true
+warn_redundant_casts = true
+disallow_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = ["netrix.core.*", "netrix.app.*"]
+strict = true
+
+# --- Layer rules (see docs/adr/0001-architecture.md) ---------------------------
+
+[tool.importlinter]
+root_package = "netrix"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layers: gui/importers -> app -> core"
+type = "layers"
+layers = [
+    "netrix.gui | netrix.importers",
+    "netrix.app",
+    "netrix.core",
+]
+
+[[tool.importlinter.contracts]]
+name = "Core and app never import Qt"
+type = "forbidden"
+source_modules = ["netrix.core", "netrix.app"]
+forbidden_modules = ["PySide6", "shiboken6"]
