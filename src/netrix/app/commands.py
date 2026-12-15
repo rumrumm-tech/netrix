@@ -24,6 +24,7 @@ from netrix.core.library import (
     install_module,
     remove_module,
 )
+from netrix.core.library.schema import Feature
 from netrix.core.model import (
     CableType,
     Device,
@@ -34,6 +35,7 @@ from netrix.core.model import (
     Switchport,
     VlanDef,
 )
+from netrix.core.model.interface import Interface, InterfaceKind, Medium
 from netrix.core.model.patch import Patch
 from netrix.core.model.text import ShortName
 
@@ -357,6 +359,105 @@ class SetDefaultGateway(Command):
         if device.config.kind not in {"host", "switch"}:
             raise CommandError("no_gateway", device=device.hostname)
         config = device.config.model_copy(update={"default_gateway": self.gateway})
+        return Patch(devices={device.id: _updated_device(device, config=config.model_dump())})
+
+
+# --- virtual interfaces (sub-interfaces, SVIs) and routing --------------------------------
+
+
+def _feature(ctx: Context, device: Device, feature: Feature) -> None:
+    if device.model_ref not in ctx.registry or not ctx.registry.get(device.model_ref).has(feature):
+        raise CommandError("not_supported", device=device.hostname)
+
+
+def _with_interface(device: Device, iface: Interface) -> Device:
+    if iface.name in device.interfaces:
+        raise CommandError("interface_exists", device=device.hostname, interface=iface.name)
+    interfaces = {k: v.model_dump() for k, v in device.interfaces.items()}
+    interfaces[iface.name] = iface.model_dump()
+    return _updated_device(device, interfaces=interfaces)
+
+
+@dataclass(frozen=True)
+class AddSubinterface(Command):
+    """``interface Gi0/0.<vlan>`` with ``encapsulation dot1Q <vlan>`` (router-on-a-stick)."""
+
+    device_id: uuid.UUID
+    parent: str
+    vlan: int
+    code = "add_subinterface"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        _feature(ctx, device, Feature.SUBINTERFACE_DOT1Q)
+        _check_interface(device, self.parent)
+        parent = device.interfaces[self.parent]
+        if parent.kind is not InterfaceKind.PHYSICAL or parent.switchport is not None \
+                or parent.medium in {Medium.SERIAL, Medium.VIRTUAL}:
+            raise CommandError("not_routed_port", device=device.hostname,
+                               interface=self.parent)
+        if any(i.parent == self.parent and i.dot1q_vlan == self.vlan
+               for i in device.interfaces.values()):
+            raise CommandError("vlan_in_use", device=device.hostname, vlan=self.vlan)
+        iface = _validated(Interface, name=f"{self.parent}.{self.vlan}",
+                           kind=InterfaceKind.SUBINTERFACE, medium=Medium.VIRTUAL,
+                           parent=self.parent, admin_up=True, dot1q_vlan=self.vlan)
+        return Patch(devices={device.id: _with_interface(device, iface)})
+
+
+@dataclass(frozen=True)
+class AddSvi(Command):
+    """``interface Vlan<n>`` on a switch."""
+
+    device_id: uuid.UUID
+    vlan: int
+    code = "add_svi"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        _feature(ctx, device, Feature.SVI_MANAGEMENT)
+        iface = _validated(Interface, name=f"Vlan{self.vlan}", kind=InterfaceKind.SVI,
+                           medium=Medium.VIRTUAL, admin_up=True)
+        return Patch(devices={device.id: _with_interface(device, iface)})
+
+
+@dataclass(frozen=True)
+class RemoveInterface(Command):
+    """Remove a sub-interface or an SVI added by the user (``Vlan1`` and ports stay)."""
+
+    device_id: uuid.UUID
+    interface: str
+    code = "remove_interface"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        _check_interface(device, self.interface)
+        iface = device.interfaces[self.interface]
+        builtin = ctx.registry.get(device.model_ref).virtual_interfaces \
+            if device.model_ref in ctx.registry else []
+        if iface.kind not in {InterfaceKind.SUBINTERFACE, InterfaceKind.SVI} or \
+                any(v.name == iface.name for v in builtin):
+            raise CommandError("not_removable", device=device.hostname,
+                               interface=self.interface)
+        interfaces = {k: v.model_dump() for k, v in device.interfaces.items()
+                      if k != self.interface}
+        return Patch(devices={device.id: _updated_device(device, interfaces=interfaces)})
+
+
+@dataclass(frozen=True)
+class SetIpRouting(Command):
+    """``ip routing`` on a layer 3 switch."""
+
+    device_id: uuid.UUID
+    enabled: bool
+    code = "set_ip_routing"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        _feature(ctx, device, Feature.IP_ROUTING)
+        if device.config.kind != "switch":
+            raise CommandError("not_supported", device=device.hostname)
+        config = device.config.model_copy(update={"ip_routing": self.enabled})
         return Patch(devices={device.id: _updated_device(device, config=config.model_dump())})
 
 

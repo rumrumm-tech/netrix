@@ -52,6 +52,7 @@ from netrix.gui.messages import cable_name, cable_reason, cabling_error, command
 from netrix.gui.panels.library import DeviceLibraryPanel
 from netrix.gui.panels.output import OutputPanel
 from netrix.gui.panels.properties import PropertiesPanel
+from netrix.gui.panels.vlans import VlanPanel
 
 ANALYSIS_DELAY_MS = 250
 STATUS_TIMEOUT_MS = 8000
@@ -95,12 +96,17 @@ class MainWindow(QMainWindow):
         self.library_panel = DeviceLibraryPanel(registry, self)
         self.properties_panel = PropertiesPanel(registry, self)
         self.output_panel = OutputPanel(self)
+        self.vlan_panel = VlanPanel(self)
         self.library_dock = self._dock("libraryDock", self.library_panel,
                                        Qt.DockWidgetArea.LeftDockWidgetArea)
         self.properties_dock = self._dock("propertiesDock", self.properties_panel,
                                           Qt.DockWidgetArea.RightDockWidgetArea)
         self.output_dock = self._dock("outputDock", self.output_panel,
                                       Qt.DockWidgetArea.BottomDockWidgetArea)
+        self.vlan_dock = self._dock("vlanDock", self.vlan_panel,
+                                    Qt.DockWidgetArea.LeftDockWidgetArea)
+        self.tabifyDockWidget(self.library_dock, self.vlan_dock)
+        self.library_dock.raise_()
 
         self._create_actions()
         self._create_menus()
@@ -113,6 +119,7 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.zoom_label)
         self._wire()
         self.scene.reset(self.service.project)
+        self.vlan_panel.show_project(self.service.project)
         self.retranslate()
         self.refresh_analysis()
 
@@ -195,7 +202,8 @@ class MainWindow(QMainWindow):
         self.menu_view = bar.addMenu("")
         self.menu_view.addActions([self.act_zoom_in, self.act_zoom_out, self.act_zoom_reset])
         self.menu_view.addSeparator()
-        for dock in (self.library_dock, self.properties_dock, self.output_dock):
+        for dock in (self.library_dock, self.vlan_dock, self.properties_dock,
+                     self.output_dock):
             self.menu_view.addAction(dock.toggleViewAction())
         self.menu_tools = bar.addMenu("")
         self.menu_tools.addActions([self.act_analyze, self.act_generate])
@@ -249,6 +257,7 @@ class MainWindow(QMainWindow):
             lambda moves: self.run_command(MoveDevicesCommand(moves)))
         self.scene.selectionChanged.connect(self._selection_changed)
         self.properties_panel.command_requested.connect(self.run_command)
+        self.vlan_panel.command_requested.connect(self.run_command)
         self.properties_panel.input_error.connect(self._show_error)
         self.bridge.changed.connect(self._project_changed)
         self.act_analyze.triggered.connect(self.analyze)
@@ -295,6 +304,7 @@ class MainWindow(QMainWindow):
         self.scene.sync(self.service.project, changes)
         self.properties_panel.project = self.service.project
         self.properties_panel.refresh()
+        self.vlan_panel.show_project(self.service.project)
         self._analysis_timer.start()
 
     def _selection_changed(self) -> None:
@@ -449,6 +459,7 @@ class MainWindow(QMainWindow):
 
     def _project_replaced(self) -> None:
         self.scene.reset(self.service.project)
+        self.vlan_panel.show_project(self.service.project)
         self._update_history_state()
         self._cli_scope = None
         self.output_panel.cli.set_text("")
@@ -605,6 +616,7 @@ class MainWindow(QMainWindow):
     def retranslate(self) -> None:
         self._update_findings_label()
         self.library_dock.setWindowTitle(self.tr("Device Library"))
+        self.vlan_dock.setWindowTitle(self.tr("VLANs"))
         self.properties_dock.setWindowTitle(self.tr("Properties"))
         self.output_dock.setWindowTitle(self.tr("Configuration and Analysis"))
         self.toolbar.setWindowTitle(self.tr("Main Toolbar"))

@@ -10,9 +10,11 @@ import uuid
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
+from functools import cached_property
 from ipaddress import IPv4Address, IPv4Interface
 
 from netrix.core.analysis.cabling import CablingError, recommend_cable
+from netrix.core.analysis.l2 import Segments, forms_trunk
 from netrix.core.library import DeviceRegistry
 from netrix.core.library.schema import Category
 from netrix.core.model import Device, Interface, Link, Project
@@ -23,10 +25,14 @@ from netrix.core.validation.findings import Finding, Severity
 E, W, I = Severity.ERROR, Severity.WARNING, Severity.INFO  # noqa: E741
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class Ctx:
     project: Project
     registry: DeviceRegistry
+
+    @cached_property
+    def segments(self) -> Segments:
+        return Segments(self.project)
 
     def category(self, device: Device) -> Category | None:
         if device.model_ref not in self.registry:
@@ -147,6 +153,20 @@ def gateway_checks(ctx: Ctx) -> Iterator[Finding]:
             elif not owner_iface.admin_up:
                 yield _f("gateway_interface_down", W, device, gateway=gateway,
                          owner=owner.hostname, owner_interface=owner_iface.name)
+            elif isinstance(owner.config, SwitchConfig) and not owner.config.ip_routing:
+                yield _f("gateway_switch_no_routing", W, device, gateway=gateway,
+                         owner=owner.hostname)
+            elif not _same_segment(ctx, device, owner, owner_iface, gateway):
+                yield _f("gateway_unreachable", W, device, gateway=gateway,
+                         owner=owner.hostname, owner_interface=owner_iface.name)
+
+
+def _same_segment(ctx: Ctx, device: Device, owner: Device, owner_iface: Interface,
+                  gateway: IPv4Address) -> bool:
+    target = ctx.segments.segment(owner.id, owner_iface.name)
+    return any(ctx.segments.segment(device.id, i.name) == target
+               for i in device.interfaces.values()
+               if i.ipv4 is not None and gateway in i.ipv4.network)
 
 
 def host_without_address(ctx: Ctx) -> Iterator[Finding]:
@@ -209,10 +229,6 @@ def vlan_checks(ctx: Ctx) -> Iterator[Finding]:
                              vlans=", ".join(map(str, missing)))
 
 
-_TRUNKS = {("trunk", "trunk"), ("trunk", "dynamic_auto"), ("trunk", "dynamic_desirable"),
-           ("dynamic_desirable", "dynamic_auto"), ("dynamic_desirable", "dynamic_desirable")}
-
-
 def switch_link_checks(ctx: Ctx) -> Iterator[Finding]:
     """Switch-to-switch links: trunk negotiation and native VLAN agreement."""
     for link in ctx.project.links.values():
@@ -223,7 +239,7 @@ def switch_link_checks(ctx: Ctx) -> Iterator[Finding]:
         if ai.switchport is None or bi.switchport is None:
             continue
         modes = (ai.switchport.mode, bi.switchport.mode)
-        trunk = modes in _TRUNKS or modes[::-1] in _TRUNKS
+        trunk = forms_trunk(*modes)
         if "access" in modes and "trunk" in modes:
             code, sev = "trunk_access_mismatch", E
         elif modes == ("dynamic_auto", "dynamic_auto"):
@@ -243,6 +259,68 @@ def switch_link_checks(ctx: Ctx) -> Iterator[Finding]:
                       finding.params, related=(b.id,), link_id=link.id)
 
 
+def subinterface_checks(ctx: Ctx) -> Iterator[Finding]:
+    """Router-on-a-stick: VLAN defined, parent port enabled, switch side a trunk."""
+    known = set(ctx.project.vlans) | {1}
+    for device in ctx.project.devices.values():
+        for iface in device.interfaces.values():
+            if iface.kind is not InterfaceKind.SUBINTERFACE or iface.parent is None:
+                continue
+            parent = device.interfaces.get(iface.parent)
+            if parent is None:
+                continue
+            if iface.dot1q_vlan is not None and iface.dot1q_vlan not in known:
+                yield _f("subinterface_vlan_undefined", W, device, iface, vlan=iface.dot1q_vlan)
+            if not parent.admin_up:
+                yield _f("subinterface_parent_down", W, device, iface, parent=parent.name)
+            link = ctx.project.link_at(device.id, parent.name)
+            peer = ctx.peer(link, device.id) if link is not None else None
+            if peer is None:
+                continue
+            peer_device, peer_iface = peer
+            sp = peer_iface.switchport
+            if sp is not None and sp.mode != "trunk":
+                yield _f("router_on_stick_needs_trunk", W, device, iface,
+                         peer=peer_device.hostname, peer_interface=peer_iface.name)
+            elif sp is not None and sp.allowed_vlans is not None and \
+                    iface.dot1q_vlan not in sp.allowed_vlans:
+                yield _f("trunk_blocks_vlan", W, device, iface, vlan=iface.dot1q_vlan,
+                         peer=peer_device.hostname, peer_interface=peer_iface.name)
+
+
+def svi_checks(ctx: Ctx) -> Iterator[Finding]:
+    known = set(ctx.project.vlans) | {1}
+    for device in ctx.project.devices.values():
+        for iface in device.interfaces.values():
+            if iface.kind is not InterfaceKind.SVI:
+                continue
+            number = iface.name.removeprefix("Vlan")
+            if number.isdigit() and int(number) not in known:
+                yield _f("svi_vlan_undefined", W, device, iface, vlan=number)
+            if iface.ipv4 is not None and not iface.admin_up:
+                yield _f("svi_shutdown", W, device, iface)
+
+
+def segment_subnets(ctx: Ctx) -> Iterator[Finding]:
+    """Addresses in one switched segment (VLAN) should share one network."""
+    groups: dict[object, list[tuple[Device, Interface, IPv4Interface]]] = defaultdict(list)
+    for device, iface, address in _addresses(ctx.project):
+        segment = ctx.segments.segment(device.id, iface.name)
+        if ctx.segments.switched(segment):
+            groups[segment].append((device, iface, address))
+    for members in groups.values():
+        counts: dict[object, int] = defaultdict(int)
+        for _d, _i, address in members:
+            counts[address.network] += 1
+        if len(counts) < 2:
+            continue
+        main = max(counts, key=lambda net: (counts[net], str(net)))
+        for device, iface, address in members:
+            if address.network != main:
+                yield _f("segment_subnet_mismatch", W, device, iface,
+                         network=address.network, expected=main)
+
+
 def isolated_devices(ctx: Ctx) -> Iterator[Finding]:
     if len(ctx.project.devices) < 2:
         return
@@ -255,5 +333,5 @@ def isolated_devices(ctx: Ctx) -> Iterator[Finding]:
 RULES: tuple[Rule, ...] = (
     duplicate_ip, overlapping_subnets, link_subnet_mismatch, gateway_checks,
     host_without_address, router_link_checks, cable_type, vlan_checks, switch_link_checks,
-    isolated_devices,
+    subinterface_checks, svi_checks, segment_subnets, isolated_devices,
 )

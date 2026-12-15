@@ -30,6 +30,10 @@ def command_name(code: str | None) -> str:
         "set_vlan": QCoreApplication.translate("Messages", "Set VLAN"),
         "remove_vlan": QCoreApplication.translate("Messages", "Delete VLAN"),
         "rename_project": QCoreApplication.translate("Messages", "Rename Project"),
+        "add_subinterface": QCoreApplication.translate("Messages", "Add Sub-interface"),
+        "add_svi": QCoreApplication.translate("Messages", "Add VLAN Interface"),
+        "remove_interface": QCoreApplication.translate("Messages", "Delete Interface"),
+        "set_ip_routing": QCoreApplication.translate("Messages", "Change IP Routing"),
     }
     return names.get(code or "", code or "")
 
@@ -59,6 +63,19 @@ def error_text(error: CommandError) -> str:
         "integrity": QCoreApplication.translate(
             "Messages", "The change would break the topology: %1"
         ),
+        "not_supported": QCoreApplication.translate(
+            "Messages", "%1 does not support this setting."
+        ),
+        "interface_exists": QCoreApplication.translate("Messages", "%1 already has %2."),
+        "not_routed_port": QCoreApplication.translate(
+            "Messages", "%1 %2 cannot carry sub-interfaces."
+        ),
+        "vlan_in_use": QCoreApplication.translate(
+            "Messages", "%1 already has a sub-interface for VLAN %2 on this port."
+        ),
+        "not_removable": QCoreApplication.translate(
+            "Messages", "%1 %2 is part of the device and cannot be deleted."
+        ),
     }
     args = {
         "hostname_taken": [p.get("hostname")],
@@ -72,6 +89,11 @@ def error_text(error: CommandError) -> str:
         "module_error": [p.get("reason")],
         "invalid_value": [p.get("field"), p.get("reason")],
         "integrity": [p.get("reason")],
+        "not_supported": [p.get("device")],
+        "interface_exists": [p.get("device"), p.get("interface")],
+        "not_routed_port": [p.get("device"), p.get("interface")],
+        "vlan_in_use": [p.get("device"), p.get("vlan")],
+        "not_removable": [p.get("device"), p.get("interface")],
     }
     text = texts.get(
         error.code,

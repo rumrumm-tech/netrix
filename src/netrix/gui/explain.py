@@ -169,6 +169,68 @@ def _finding_texts() -> dict[str, tuple[str, str]]:
                 "Findings", "Use a trunk between switches, or the same VLAN on both ends."
             ),
         ),
+        "gateway_switch_no_routing": (
+            QCoreApplication.translate(
+                "Findings", "The gateway {gateway} is on {owner}, which has IP routing off."
+            ),
+            QCoreApplication.translate(
+                "Findings", "Turn on ip routing on {owner}, or use a router as the gateway."
+            ),
+        ),
+        "gateway_unreachable": (
+            QCoreApplication.translate(
+                "Findings",
+                "The gateway {owner} {owner_interface} is not in the same VLAN or segment.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Check the access VLAN of the switch ports and the trunk between them.",
+            ),
+        ),
+        "subinterface_vlan_undefined": (
+            QCoreApplication.translate("Findings", "VLAN {vlan} is not in the VLAN list."),
+            QCoreApplication.translate("Findings", "Create VLAN {vlan} in the VLAN list."),
+        ),
+        "subinterface_parent_down": (
+            QCoreApplication.translate("Findings", "The parent port {parent} is shut down."),
+            QCoreApplication.translate(
+                "Findings", "Sub-interfaces only work when {parent} is enabled (no shutdown)."
+            ),
+        ),
+        "router_on_stick_needs_trunk": (
+            QCoreApplication.translate(
+                "Findings", "The switch port {peer} {peer_interface} is not a trunk."
+            ),
+            QCoreApplication.translate(
+                "Findings", "Router-on-a-stick needs the switch port in trunk mode."
+            ),
+        ),
+        "trunk_blocks_vlan": (
+            QCoreApplication.translate(
+                "Findings", "The trunk on {peer} {peer_interface} does not allow VLAN {vlan}."
+            ),
+            QCoreApplication.translate("Findings", "Add VLAN {vlan} to the allowed VLANs."),
+        ),
+        "svi_vlan_undefined": (
+            QCoreApplication.translate("Findings", "VLAN {vlan} is not in the VLAN list."),
+            QCoreApplication.translate(
+                "Findings", "Create VLAN {vlan}, otherwise the interface stays down."
+            ),
+        ),
+        "svi_shutdown": (
+            QCoreApplication.translate(
+                "Findings", "The VLAN interface has an address but is shut down."
+            ),
+            QCoreApplication.translate("Findings", "Enable it with no shutdown."),
+        ),
+        "segment_subnet_mismatch": (
+            QCoreApplication.translate(
+                "Findings", "{network} differs from the other addresses in this VLAN ({expected})."
+            ),
+            QCoreApplication.translate(
+                "Findings", "Devices in one VLAN should use the same network."
+            ),
+        ),
         "device_isolated": (
             QCoreApplication.translate("Findings", "The device is not connected to anything."),
             QCoreApplication.translate("Findings", "Connect it or remove it."),

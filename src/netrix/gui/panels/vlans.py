@@ -1,0 +1,134 @@
+"""VLAN list of the project: add, rename and delete VLANs (all through commands)."""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QEvent, Qt, Signal
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from netrix.app.commands import RemoveVlan, SetVlan
+from netrix.core.model import Project
+
+
+class VlanPanel(QWidget):
+    command_requested = Signal(object)
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.project: Project | None = None
+        self.table = QTableWidget(0, 3, self)
+        self.table.setObjectName("vlanTable")
+        self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.verticalHeader().hide()
+        self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        self.table.itemSelectionChanged.connect(self._load_selected)
+        self.id_spin = QSpinBox(self)
+        self.id_spin.setRange(2, 4094)
+        self.id_spin.setValue(10)
+        self.name_edit = QLineEdit(self)
+        self.name_edit.setObjectName("vlanName")
+        self.name_edit.returnPressed.connect(self.save_vlan)
+        self.save_button = QPushButton(self)
+        self.save_button.setObjectName("saveVlan")
+        self.save_button.clicked.connect(self.save_vlan)
+        self.delete_button = QPushButton(self)
+        self.delete_button.setObjectName("deleteVlan")
+        self.delete_button.clicked.connect(self.delete_vlan)
+        self.hint = QLabel(self)
+        self.hint.setWordWrap(True)
+        form = QHBoxLayout()
+        form.addWidget(self.id_spin)
+        form.addWidget(self.name_edit, 1)
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.save_button)
+        buttons.addWidget(self.delete_button)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(6, 6, 6, 6)
+        layout.addWidget(self.table, 1)
+        layout.addLayout(form)
+        layout.addLayout(buttons)
+        layout.addWidget(self.hint)
+        self.retranslate()
+
+    def show_project(self, project: Project) -> None:
+        self.project = project
+        selected = self._selected_vlan()
+        self.table.blockSignals(True)
+        rows = sorted(project.vlans.values(), key=lambda v: v.id)
+        self.table.setRowCount(len(rows))
+        usage = self._usage(project)
+        for row, vlan in enumerate(rows):
+            for col, text in enumerate((str(vlan.id), vlan.name, str(usage.get(vlan.id, 0)))):
+                cell = QTableWidgetItem(text)
+                cell.setData(Qt.ItemDataRole.UserRole, vlan.id)
+                self.table.setItem(row, col, cell)
+            if vlan.id == selected:
+                self.table.selectRow(row)
+        self.table.blockSignals(False)
+        self.delete_button.setEnabled(self._selected_vlan() is not None)
+
+    @staticmethod
+    def _usage(project: Project) -> dict[int, int]:
+        """How many access ports, sub-interfaces and SVIs use each VLAN."""
+        counts: dict[int, int] = {}
+        for device in project.devices.values():
+            for iface in device.interfaces.values():
+                vlan = None
+                if iface.switchport is not None and iface.switchport.mode == "access":
+                    vlan = iface.switchport.access_vlan
+                elif iface.dot1q_vlan is not None:
+                    vlan = iface.dot1q_vlan
+                elif iface.name.startswith("Vlan") and iface.name[4:].isdigit():
+                    vlan = int(iface.name[4:])
+                if vlan is not None:
+                    counts[vlan] = counts.get(vlan, 0) + 1
+        return counts
+
+    def _selected_vlan(self) -> int | None:
+        rows = self.table.selectionModel().selectedRows()
+        if not rows:
+            return None
+        item = self.table.item(rows[0].row(), 0)
+        return int(item.data(Qt.ItemDataRole.UserRole)) if item else None
+
+    def _load_selected(self) -> None:
+        vlan = self._selected_vlan()
+        self.delete_button.setEnabled(vlan is not None)
+        if vlan is not None and self.project is not None and vlan in self.project.vlans:
+            self.id_spin.setValue(vlan)
+            self.name_edit.setText(self.project.vlans[vlan].name)
+
+    def save_vlan(self) -> None:
+        name = self.name_edit.text().strip() or f"VLAN{self.id_spin.value():04d}"
+        self.command_requested.emit(SetVlan(self.id_spin.value(), name))
+
+    def delete_vlan(self) -> None:
+        vlan = self._selected_vlan()
+        if vlan is not None:
+            self.command_requested.emit(RemoveVlan(vlan))
+
+    def retranslate(self) -> None:
+        self.table.setHorizontalHeaderLabels(["ID", self.tr("Name"), self.tr("In use")])
+        self.name_edit.setPlaceholderText(self.tr("VLAN name, e.g. Students"))
+        self.save_button.setText(self.tr("Add / Rename"))
+        self.delete_button.setText(self.tr("Delete"))
+        self.hint.setText(self.tr("VLAN 1 always exists. Switches get these VLANs in their "
+                                  "generated configuration."))
+
+    def changeEvent(self, event: QEvent) -> None:
+        if event.type() == QEvent.Type.LanguageChange:
+            self.retranslate()
+        super().changeEvent(event)

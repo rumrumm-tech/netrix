@@ -12,6 +12,7 @@ SURFACE_ALT = QColor("#16241c")
 BORDER = QColor("#1f3a2a")
 TEXT = QColor("#e3f5ea")
 TEXT_MUTED = QColor("#8aa898")
+PLACEHOLDER = QColor("#55705f")
 ACCENT = QColor("#2bf57a")
 ACCENT_SOFT = QColor("#46fc88")
 ACCENT_DIM = QColor("#0f5c31")
@@ -70,7 +71,7 @@ def apply_dark_theme(app: QApplication) -> None:
         QPalette.ColorRole.AlternateBase: SURFACE_ALT,
         QPalette.ColorRole.ToolTipBase: SURFACE_ALT,
         QPalette.ColorRole.ToolTipText: TEXT,
-        QPalette.ColorRole.PlaceholderText: TEXT_MUTED,
+        QPalette.ColorRole.PlaceholderText: PLACEHOLDER,
         QPalette.ColorRole.Text: TEXT,
         QPalette.ColorRole.Button: SURFACE_ALT,
         QPalette.ColorRole.ButtonText: TEXT,

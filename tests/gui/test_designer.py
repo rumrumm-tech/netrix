@@ -290,3 +290,82 @@ def test_generate_without_routers_explains(window):
     window.add_device("generic.pc", Point())
     window.generate_config()
     assert "router veya switch" in window.statusBar().currentMessage()
+
+
+def test_vlan_panel_add_rename_delete(window):
+    panel = window.vlan_panel
+    panel.id_spin.setValue(10)
+    panel.name_edit.setText("Ogrenci")
+    panel.save_button.click()
+    panel.id_spin.setValue(20)
+    panel.name_edit.setText("")
+    panel.save_button.click()
+    assert {v.id: v.name for v in window.service.project.vlans.values()} == {
+        10: "Ogrenci", 20: "VLAN0020"}
+    assert panel.table.rowCount() == 2
+    panel.table.selectRow(0)
+    assert panel.name_edit.text() == "Ogrenci"
+    panel.name_edit.setText("Lab")
+    panel.save_button.click()
+    assert window.service.project.vlans[10].name == "Lab"
+    panel.table.selectRow(1)
+    panel.delete_button.click()
+    assert set(window.service.project.vlans) == {10}
+    window.undo()
+    assert set(window.service.project.vlans) == {10, 20}
+
+
+def test_router_on_a_stick_from_the_panel(window):
+    r = window.add_device("cisco.isr.2911", Point())
+    s = window.add_device("cisco.catalyst.2960-24tt", Point(x=0, y=200))
+    connect_by_clicks(window, r, "GigabitEthernet0/0", s, "GigabitEthernet0/1")
+    window.scene.device_items[r].setSelected(True)
+    panel = window.properties_panel
+    panel.table.selectRow(0)  # Gi0/0
+    assert panel.add_sub_button.isEnabled() and not panel.remove_iface_button.isEnabled()
+    panel.ask_vlan = lambda title, label: 10
+    panel.add_sub_button.click()
+    device = window.service.project.devices[r]
+    assert device.interfaces["GigabitEthernet0/0.10"].dot1q_vlan == 10
+    assert panel._selected_interface() == "GigabitEthernet0/0.10"
+    assert panel.remove_iface_button.isEnabled()
+    panel.ip_edit.setText("192.168.10.1/24")
+    panel.apply_button.click()
+    assert str(window.service.project.devices[r].interfaces[
+        "GigabitEthernet0/0.10"].ipv4) == "192.168.10.1/24"
+    # switch side: trunk with an allowed list
+    window.scene.clearSelection()
+    window.scene.device_items[s].setSelected(True)
+    panel._select_interface("GigabitEthernet0/1")
+    panel.mode_combo.setCurrentIndex(3)
+    panel.allowed_edit.setText("10, 20-21")
+    panel.native_spin.setValue(99)
+    panel.apply_button.click()
+    sp = window.service.project.devices[s].interfaces["GigabitEthernet0/1"].switchport
+    assert (sp.mode, sp.allowed_vlans, sp.native_vlan) == ("trunk", [10, 20, 21], 99)
+    assert panel.allowed_edit.text() == "10,20-21"
+    assert not panel.add_sub_button.isVisible()
+
+
+def test_invalid_allowed_vlans_are_rejected(window, warnings):
+    s = window.add_device("cisco.catalyst.2960-24tt", Point())
+    window.scene.device_items[s].setSelected(True)
+    panel = window.properties_panel
+    panel._select_interface("GigabitEthernet0/1")
+    panel.allowed_edit.setText("10-5")
+    panel.apply_button.click()
+    assert "Geçersiz VLAN listesi" in warnings[-1]
+
+
+def test_layer3_switch_routing_and_svi_from_the_panel(window):
+    s = window.add_device("cisco.catalyst.3560-24ps", Point())
+    window.scene.device_items[s].setSelected(True)
+    panel = window.properties_panel
+    assert panel.routing_check.isVisible()
+    panel.routing_check.click()
+    assert window.service.project.devices[s].config.ip_routing is True
+    panel.ask_vlan = lambda title, label: 30
+    panel.add_svi_button.click()
+    assert "Vlan30" in window.service.project.devices[s].interfaces
+    panel.remove_iface_button.click()
+    assert "Vlan30" not in window.service.project.devices[s].interfaces

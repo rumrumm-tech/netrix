@@ -15,10 +15,13 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
     QGroupBox,
+    QHBoxLayout,
     QHeaderView,
+    QInputDialog,
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QStackedWidget,
     QTableWidget,
@@ -28,12 +31,16 @@ from PySide6.QtWidgets import (
 )
 
 from netrix.app.commands import (
+    AddSubinterface,
+    AddSvi,
     Command,
+    RemoveInterface,
     RenameDevice,
     SetDefaultGateway,
     SetInterfaceDescription,
     SetInterfaceIPv4,
     SetInterfaceState,
+    SetIpRouting,
     SetSwitchport,
 )
 from netrix.core.analysis.addressing import (
@@ -41,12 +48,18 @@ from netrix.core.analysis.addressing import (
     parse_address,
     parse_interface_address,
 )
+from netrix.core.analysis.vlans import VlanListError, parse_vlan_list
+from netrix.core.config import vlan_ranges
+from netrix.core.config.generator import natural_key
 from netrix.core.library import DeviceRegistry
+from netrix.core.library.schema import Feature
 from netrix.core.model import Device, Link, Project, Switchport
+from netrix.core.model.interface import Interface, InterfaceKind, Medium
 from netrix.core.model.text import suggest_hostname
 from netrix.gui.canvas.items import short_name
 from netrix.gui.messages import cable_name
 
+TABLE_MIN_HEIGHT = 180
 _SWITCHPORT_MODES = ["dynamic_auto", "dynamic_desirable", "access", "trunk"]
 
 
@@ -72,9 +85,13 @@ class PropertiesPanel(QWidget):
         self.link_label.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.link_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.stack.addWidget(self.link_label)
+        scroll = QScrollArea(self)
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(self.stack)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
-        layout.addWidget(self.stack)
+        layout.addWidget(scroll)
         self.retranslate()
 
     # --- construction ------------------------------------------------------------------
@@ -105,11 +122,30 @@ class PropertiesPanel(QWidget):
         self.table.verticalHeader().hide()
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.itemSelectionChanged.connect(self._load_interface_editor)
+        self.table.setMinimumHeight(TABLE_MIN_HEIGHT)
+
+        self.routing_check = QCheckBox()
+        self.routing_check.setObjectName("ipRouting")
+        self.routing_check.clicked.connect(self._apply_routing)
+        self.form.addRow(self.routing_check)
+        self.add_sub_button = QPushButton()
+        self.add_sub_button.setObjectName("addSubinterface")
+        self.add_sub_button.clicked.connect(self._add_subinterface)
+        self.add_svi_button = QPushButton()
+        self.add_svi_button.setObjectName("addSvi")
+        self.add_svi_button.clicked.connect(self._add_svi)
+        self.remove_iface_button = QPushButton()
+        self.remove_iface_button.setObjectName("removeInterface")
+        self.remove_iface_button.clicked.connect(self._remove_interface)
+        actions = QHBoxLayout()
+        for button in (self.add_sub_button, self.add_svi_button, self.remove_iface_button):
+            actions.addWidget(button)
 
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addLayout(self.form)
         layout.addWidget(self.table, 1)
+        layout.addLayout(actions)
         layout.addWidget(self._build_interface_box())
         return page
 
@@ -125,16 +161,24 @@ class PropertiesPanel(QWidget):
         self.mode_combo.addItems(["", "", "", ""])
         self.vlan_spin = QSpinBox()
         self.vlan_spin.setRange(1, 4094)
+        self.native_spin = QSpinBox()
+        self.native_spin.setRange(1, 4094)
+        self.allowed_edit = QLineEdit()
+        self.allowed_edit.setObjectName("allowedVlans")
+        self.allowed_edit.setPlaceholderText("10,20-30")
         self.apply_button = QPushButton()
         self.apply_button.setObjectName("applyInterface")
         self.apply_button.clicked.connect(self._apply_interface)
         self.ip_label, self.desc_label = QLabel(), QLabel()
         self.mode_label, self.vlan_label = QLabel(), QLabel()
+        self.native_label, self.allowed_label = QLabel(), QLabel()
         box.addRow(self.up_check)
         box.addRow(self.ip_label, self.ip_edit)
         box.addRow(self.desc_label, self.desc_edit)
         box.addRow(self.mode_label, self.mode_combo)
         box.addRow(self.vlan_label, self.vlan_spin)
+        box.addRow(self.native_label, self.native_spin)
+        box.addRow(self.allowed_label, self.allowed_edit)
         box.addRow(self.apply_button)
         return self.iface_box
 
@@ -171,6 +215,11 @@ class PropertiesPanel(QWidget):
         self.model_label.setText(details)
         if not self.hostname_edit.hasFocus():
             self.hostname_edit.setText(device.hostname)
+        routing = definition.has(Feature.IP_ROUTING) and device.config.kind == "switch"
+        self.routing_check.setVisible(routing)
+        self.routing_check.setChecked(bool(getattr(device.config, "ip_routing", False)))
+        self.add_sub_button.setVisible(definition.has(Feature.SUBINTERFACE_DOT1Q))
+        self.add_svi_button.setVisible(definition.has(Feature.SVI_MANAGEMENT))
         has_gateway = device.config.kind in {"host", "switch"}
         self.gateway_edit.setVisible(has_gateway)
         self.gateway_row_label.setVisible(has_gateway)
@@ -179,7 +228,7 @@ class PropertiesPanel(QWidget):
             self.gateway_edit.setText(str(gateway) if gateway else "")
         selected = self._selected_interface()
         self.table.blockSignals(True)
-        rows = list(device.interfaces.values())
+        rows = sorted(device.interfaces.values(), key=lambda i: natural_key(i.name))
         self.table.setRowCount(len(rows))
         assert self.project is not None
         for row, iface in enumerate(rows):
@@ -236,6 +285,7 @@ class PropertiesPanel(QWidget):
         name = self._selected_interface()
         iface = device.interfaces.get(name) if device and name else None
         self.iface_box.setEnabled(iface is not None)
+        self._update_interface_buttons(device, iface)
         if iface is None:
             self.iface_box.setTitle(self.tr("Select an interface"))
             return
@@ -245,7 +295,8 @@ class PropertiesPanel(QWidget):
         is_switchport = iface.switchport is not None
         routed: list[QWidget] = [self.ip_edit, self.ip_label]
         switched: list[QWidget] = [self.mode_combo, self.mode_label, self.vlan_spin,
-                                   self.vlan_label]
+                                   self.vlan_label, self.native_spin, self.native_label,
+                                   self.allowed_edit, self.allowed_label]
         for widget in routed:
             widget.setVisible(not is_switchport)
         for widget in switched:
@@ -253,6 +304,9 @@ class PropertiesPanel(QWidget):
         if iface.switchport is not None:
             self.mode_combo.setCurrentIndex(_SWITCHPORT_MODES.index(iface.switchport.mode))
             self.vlan_spin.setValue(iface.switchport.access_vlan)
+            self.native_spin.setValue(iface.switchport.native_vlan)
+            allowed = iface.switchport.allowed_vlans
+            self.allowed_edit.setText("" if allowed is None else (vlan_ranges(allowed) or "none"))
         else:
             self.ip_edit.setText(str(iface.ipv4) if iface.ipv4 else "")
 
@@ -299,8 +353,14 @@ class PropertiesPanel(QWidget):
             commands.append(SetInterfaceDescription(device.id, name, description))
         if iface.switchport is not None:
             mode = _SWITCHPORT_MODES[self.mode_combo.currentIndex()]
-            new = iface.switchport.model_copy(update={"mode": mode,
-                                                      "access_vlan": self.vlan_spin.value()})
+            try:
+                allowed = parse_vlan_list(self.allowed_edit.text())
+            except VlanListError as exc:
+                self.input_error.emit(self.tr("Invalid VLAN list: %1").replace("%1", exc.text))
+                return
+            new = iface.switchport.model_copy(update={
+                "mode": mode, "access_vlan": self.vlan_spin.value(),
+                "native_vlan": self.native_spin.value(), "allowed_vlans": allowed})
             if new != iface.switchport:
                 commands.append(SetSwitchport(device.id, name, Switchport.model_validate(
                     new.model_dump())))
@@ -315,6 +375,65 @@ class PropertiesPanel(QWidget):
         for command in commands:
             self.command_requested.emit(command)
 
+    def _update_interface_buttons(self, device: Device | None, iface: Interface | None) -> None:
+        if device is None or iface is None:
+            self.add_sub_button.setEnabled(False)
+            self.remove_iface_button.setEnabled(False)
+            return
+        self.add_sub_button.setEnabled(
+            iface.kind is InterfaceKind.PHYSICAL and iface.switchport is None
+            and iface.medium not in {Medium.SERIAL, Medium.VIRTUAL})
+        self.remove_iface_button.setEnabled(
+            iface.kind in {InterfaceKind.SUBINTERFACE, InterfaceKind.SVI}
+            and iface.name not in self._builtin_virtual(device))
+
+    def _builtin_virtual(self, device: Device) -> set[str]:
+        if device.model_ref not in self.registry:
+            return set()
+        return {v.name for v in self.registry.get(device.model_ref).virtual_interfaces}
+
+    def ask_vlan(self, title: str, label: str) -> int | None:
+        """Ask for a VLAN number (tests replace this)."""
+        value, ok = QInputDialog.getInt(self, title, label, 10, 1, 4094)
+        return value if ok else None
+
+    def _add_subinterface(self) -> None:
+        device, name = self._current_device(), self._selected_interface()
+        if device is None or name is None:
+            return
+        vlan = self.ask_vlan(self.tr("Add Sub-interface"),
+                             self.tr("VLAN for the new sub-interface of %1:").replace("%1", name))
+        if vlan is not None:
+            self.command_requested.emit(AddSubinterface(device.id, name, vlan))
+            self._select_interface(f"{name}.{vlan}")
+
+    def _add_svi(self) -> None:
+        device = self._current_device()
+        if device is None:
+            return
+        vlan = self.ask_vlan(self.tr("Add VLAN Interface"),
+                             self.tr("VLAN number of the new interface:"))
+        if vlan is not None:
+            self.command_requested.emit(AddSvi(device.id, vlan))
+            self._select_interface(f"Vlan{vlan}")
+
+    def _remove_interface(self) -> None:
+        device, name = self._current_device(), self._selected_interface()
+        if device is not None and name is not None:
+            self.command_requested.emit(RemoveInterface(device.id, name))
+
+    def _apply_routing(self) -> None:
+        device = self._current_device()
+        if device is not None:
+            self.command_requested.emit(SetIpRouting(device.id, self.routing_check.isChecked()))
+
+    def _select_interface(self, name: str) -> None:
+        for row in range(self.table.rowCount()):
+            item = self.table.item(row, 0)
+            if item is not None and item.data(Qt.ItemDataRole.UserRole) == name:
+                self.table.selectRow(row)
+                return
+
     # --- language ------------------------------------------------------------------------
 
     def retranslate(self) -> None:
@@ -328,6 +447,14 @@ class PropertiesPanel(QWidget):
         self.desc_label.setText(self.tr("Description"))
         self.mode_label.setText(self.tr("Switchport mode"))
         self.vlan_label.setText(self.tr("Access VLAN"))
+        self.native_label.setText(self.tr("Native VLAN"))
+        self.allowed_label.setText(self.tr("Allowed VLANs"))
+        self.allowed_edit.setToolTip(self.tr("Empty: all VLANs. Example: 10,20-30. "
+                                             "“none”: no VLAN."))
+        self.routing_check.setText(self.tr("IP routing (ip routing)"))
+        self.add_sub_button.setText(self.tr("Add Sub-interface…"))
+        self.add_svi_button.setText(self.tr("Add VLAN Interface…"))
+        self.remove_iface_button.setText(self.tr("Delete Interface"))
         self.apply_button.setText(self.tr("Apply"))
         for index, text in enumerate([self.tr("Dynamic auto"), self.tr("Dynamic desirable"),
                                       self.tr("Access"), self.tr("Trunk")]):
