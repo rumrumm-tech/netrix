@@ -15,6 +15,7 @@ from ipaddress import IPv4Address, IPv4Interface
 
 from netrix.core.analysis.cabling import CablingError, recommend_cable
 from netrix.core.analysis.l2 import Segments, forms_trunk
+from netrix.core.analysis.routing import Network, ospf_of, routes_ip
 from netrix.core.library import DeviceRegistry
 from netrix.core.library.schema import Category
 from netrix.core.model import Device, Interface, Link, Project
@@ -33,6 +34,10 @@ class Ctx:
     @cached_property
     def segments(self) -> Segments:
         return Segments(self.project)
+
+    @cached_property
+    def network(self) -> Network:
+        return Network(self.project, self.segments)
 
     def category(self, device: Device) -> Category | None:
         if device.model_ref not in self.registry:
@@ -321,6 +326,64 @@ def segment_subnets(ctx: Ctx) -> Iterator[Finding]:
                          network=address.network, expected=main)
 
 
+def static_route_checks(ctx: Ctx) -> Iterator[Finding]:
+    for device in ctx.project.devices.values():
+        if not isinstance(device.config, RouterConfig | SwitchConfig):
+            continue
+        if device.config.static_routes and not routes_ip(device):
+            yield _f("static_routes_ignored", W, device)
+            continue
+        networks = [i.ipv4.network for i in device.interfaces.values() if i.ipv4 is not None]
+        for route in device.config.static_routes:
+            if route.next_hop is not None and not any(route.next_hop in n for n in networks):
+                yield _f("static_next_hop_unreachable", W, device,
+                         network=route.network, next_hop=route.next_hop)
+
+
+def _router_id(ctx: Ctx, device: Device) -> IPv4Address | None:
+    ospf = ospf_of(device)
+    if ospf is None:
+        return None
+    if ospf.router_id is not None:
+        return ospf.router_id
+    addressed = ctx.network.addressed(device)
+    loopbacks = [a.ip for i, a in addressed if i.kind is InterfaceKind.LOOPBACK]
+    candidates = loopbacks or [a.ip for _i, a in addressed]
+    return max(candidates) if candidates else None
+
+
+def ospf_checks(ctx: Ctx) -> Iterator[Finding]:
+    network = ctx.network
+    routers = [d for d in ctx.project.devices.values() if ospf_of(d) is not None]
+    neighbours = network.ospf_neighbors()
+    ids: dict[IPv4Address, list[Device]] = defaultdict(list)
+    for device in routers:
+        ospf = ospf_of(device)
+        assert ospf is not None
+        addresses = [i.ipv4 for i in device.interfaces.values() if i.ipv4 is not None]
+        for statement in ospf.networks:
+            if not any(a.ip in statement.network for a in addresses):
+                yield _f("ospf_network_unused", I, device, network=statement.network,
+                         area=statement.area)
+        router_id = _router_id(ctx, device)
+        if router_id is not None:
+            ids[router_id].append(device)
+        if len(routers) > 1 and network.ospf_interfaces(device) and not neighbours.get(device.id):
+            yield _f("ospf_no_neighbors", W, device)
+    for router_id, owners in ids.items():
+        if len(owners) > 1:
+            for device in owners:
+                yield _f("ospf_router_id_duplicate", E, device, router_id=router_id,
+                         others=", ".join(d.hostname for d in owners if d.id != device.id))
+    enabled = [(d, i, a, area) for d in routers for i, a, area in network.ospf_interfaces(d)]
+    for index, (a, ai, aa, area_a) in enumerate(enabled):
+        for b, bi, ba, area_b in enabled[index + 1:]:
+            if a.id != b.id and aa.network == ba.network and area_a != area_b and \
+                    ctx.segments.segment(a.id, ai.name) == ctx.segments.segment(b.id, bi.name):
+                yield _f("ospf_area_mismatch", E, a, ai, area=area_a, peer=b.hostname,
+                         peer_interface=bi.name, peer_area=area_b)
+
+
 def isolated_devices(ctx: Ctx) -> Iterator[Finding]:
     if len(ctx.project.devices) < 2:
         return
@@ -333,5 +396,6 @@ def isolated_devices(ctx: Ctx) -> Iterator[Finding]:
 RULES: tuple[Rule, ...] = (
     duplicate_ip, overlapping_subnets, link_subnet_mismatch, gateway_checks,
     host_without_address, router_link_checks, cable_type, vlan_checks, switch_link_checks,
-    subinterface_checks, svi_checks, segment_subnets, isolated_devices,
+    subinterface_checks, svi_checks, segment_subnets, static_route_checks, ospf_checks,
+    isolated_devices,
 )

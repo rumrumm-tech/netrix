@@ -133,3 +133,10 @@ def test_hundred_corrupted_files_never_crash():
             assert exc.reason
             outcomes["rejected"] += 1
     assert outcomes["rejected"] >= 90
+
+
+def test_files_from_before_ospf_still_load(sample):
+    """Fields added later have defaults, so older schema-1 files keep loading unchanged."""
+    old = FIXTURE.with_name("v1_campus_m1.netrix").read_text(encoding="utf-8")
+    assert '"ospf"' not in old
+    assert loads(old) == sample

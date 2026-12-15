@@ -7,10 +7,11 @@ the ProjectService and shows the results.
 from __future__ import annotations
 
 import uuid
+from ipaddress import IPv4Address
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
-from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
+from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QDockWidget,
@@ -35,16 +36,21 @@ from netrix.core.analysis.cabling import (
     free_ports,
     recommend_cable,
 )
+from netrix.core.analysis.routing import Network, Ping, Trace
 from netrix.core.config import ConfigGenerator, GenerationError
+from netrix.core.config.generator import natural_key
 from netrix.core.io.files import atomic_write_text
 from netrix.core.io.native import FILE_SUFFIX, ProjectFileError
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import Device, Endpoint, Interface, Point
 from netrix.core.model.patch import ChangeSet
 from netrix.core.validation import Finding, Severity, summarize, validate
+from netrix.gui.analysis_text import matrix_text, ping_text, routing_table_text
 from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
+from netrix.gui.dialogs.ping import PingDialog
+from netrix.gui.dialogs.routing import RoutingDialog
 from netrix.gui.explain import render_config
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.icons import app_icon, icon_path
@@ -53,6 +59,7 @@ from netrix.gui.panels.library import DeviceLibraryPanel
 from netrix.gui.panels.output import OutputPanel
 from netrix.gui.panels.properties import PropertiesPanel
 from netrix.gui.panels.vlans import VlanPanel
+from netrix.gui.theme import dark
 
 ANALYSIS_DELAY_MS = 250
 STATUS_TIMEOUT_MS = 8000
@@ -82,6 +89,7 @@ class MainWindow(QMainWindow):
         self.generator = ConfigGenerator(registry)
         self.findings: list[Finding] = []
         self._cli_scope: list[uuid.UUID] | None = None
+        self.routing_dialog: RoutingDialog | None = None
         self._analysis_timer = QTimer(self)
         self._analysis_timer.setSingleShot(True)
         self._analysis_timer.setInterval(ANALYSIS_DELAY_MS)
@@ -157,6 +165,9 @@ class MainWindow(QMainWindow):
         self.act_export = self._action(sp.SP_ArrowUp, enabled=False)
         self.act_analyze = self._action(sp.SP_BrowserReload, "F5")
         self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6")
+        self.act_route_table = self._action(None, "F7")
+        self.act_ping = self._action(sp.SP_MediaPlay, "Ctrl+P")
+        self.act_matrix = self._action(None, "Ctrl+Shift+P")
         self.act_undo = self._action(sp.SP_ArrowBack, keys.Undo)
         self.act_redo = self._action(sp.SP_ArrowForward, keys.Redo)
         self.act_delete = self._action(sp.SP_TrashIcon, keys.Delete)
@@ -207,6 +218,8 @@ class MainWindow(QMainWindow):
             self.menu_view.addAction(dock.toggleViewAction())
         self.menu_tools = bar.addMenu("")
         self.menu_tools.addActions([self.act_analyze, self.act_generate])
+        self.menu_tools.addSeparator()
+        self.menu_tools.addActions([self.act_route_table, self.act_ping, self.act_matrix])
         self.menu_settings = bar.addMenu("")
         self.menu_language = QMenu(self)
         self.menu_language.addActions(list(self.act_lang.values()))
@@ -231,7 +244,7 @@ class MainWindow(QMainWindow):
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_zoom_out, self.act_zoom_reset, self.act_zoom_in])
         self.toolbar.addSeparator()
-        self.toolbar.addActions([self.act_analyze, self.act_generate])
+        self.toolbar.addActions([self.act_analyze, self.act_generate, self.act_ping])
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.toolbar)
 
     def _wire(self) -> None:
@@ -262,6 +275,10 @@ class MainWindow(QMainWindow):
         self.bridge.changed.connect(self._project_changed)
         self.act_analyze.triggered.connect(self.analyze)
         self.act_generate.triggered.connect(self.generate_config)
+        self.act_route_table.triggered.connect(self.show_routing_table)
+        self.act_ping.triggered.connect(self.ping)
+        self.act_matrix.triggered.connect(self.reachability_matrix)
+        self.properties_panel.routing_requested.connect(self.open_routing_dialog)
         self.output_panel.finding_activated.connect(self.focus_device)
         self.output_panel.cli.save_requested.connect(self.save_config)
         self.bridge.history_changed.connect(self._update_history_state)
@@ -305,6 +322,9 @@ class MainWindow(QMainWindow):
         self.properties_panel.project = self.service.project
         self.properties_panel.refresh()
         self.vlan_panel.show_project(self.service.project)
+        self.scene.highlight_links({})
+        if self.routing_dialog is not None:
+            self.routing_dialog.refresh(self.service.project)
         self._analysis_timer.start()
 
     def _selection_changed(self) -> None:
@@ -544,6 +564,100 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.tr("Saved: %1").replace("%1", name),
                                      STATUS_TIMEOUT_MS)
 
+    # --- routing -----------------------------------------------------------------------------
+
+    def open_routing_dialog(self, device_id: uuid.UUID) -> None:
+        if self.routing_dialog is not None:
+            self.routing_dialog.close()
+        dialog = RoutingDialog(self.service.project, device_id, self)
+        dialog.command_requested.connect(self.run_command)
+        dialog.input_error.connect(self._show_error)
+        dialog.finished.connect(lambda _code: setattr(self, "routing_dialog", None))
+        self.routing_dialog = dialog
+        dialog.show()
+
+    def _selected_device(self) -> Device | None:
+        selected, _links = self.scene.selected_ids()
+        if len(selected) != 1:
+            return None
+        return self.service.project.devices.get(next(iter(selected)))
+
+    def _show_analysis(self, text: str) -> None:
+        self.output_panel.analysis_view.setPlainText(text)
+        self.output_dock.show()
+        self.output_panel.setCurrentIndex(2)
+
+    def show_routing_table(self) -> None:
+        device = self._selected_device()
+        if device is None:
+            self.statusBar().showMessage(self.tr("Select one device to see its routing table."),
+                                         STATUS_TIMEOUT_MS)
+            return
+        self._show_analysis(routing_table_text(Network(self.service.project), device))
+
+    def ask_ping(self) -> tuple[uuid.UUID, IPv4Address] | None:
+        """Ask for source and destination (tests replace this)."""
+        selected = self._selected_device()
+        dialog = PingDialog(self.service.project, selected.id if selected else None, self)
+        if dialog.exec() != PingDialog.DialogCode.Accepted:
+            return None
+        choice = dialog.choice()
+        if choice is None:
+            self._show_error(self.tr("Choose a device and a valid IPv4 address."))
+        return choice
+
+    def ping(self) -> None:
+        choice = self.ask_ping()
+        if choice is not None:
+            self.run_ping(*choice)
+
+    def run_ping(self, source_id: uuid.UUID, destination: IPv4Address) -> Ping | None:
+        project = self.service.project
+        source = project.devices.get(source_id)
+        if source is None:
+            return None
+        network = Network(project)
+        result = network.ping(source, destination)
+        self._show_analysis(ping_text(result, project, source, destination))
+        colours: dict[uuid.UUID, QColor] = {}
+        traces = [result.there] if result.back is None else [result.there, result.back]
+        for trace in traces:
+            colour = dark.ACCENT if trace.ok else dark.ERROR
+            for link_id in self._path_links(trace):
+                colours.setdefault(link_id, colour)
+        self.scene.highlight_links(colours)
+        message = self.tr("Ping succeeded.") if result.ok else self.tr("Ping failed.")
+        self.statusBar().showMessage(message, STATUS_TIMEOUT_MS)
+        return result
+
+    def _path_links(self, trace: Trace) -> list[uuid.UUID]:
+        project = self.service.project
+        found: list[uuid.UUID] = []
+        for hop in trace.hops:
+            ends = [(hop.device_id, hop.interface)]
+            if hop.next_device is not None and hop.next_interface is not None:
+                ends.append((hop.next_device, hop.next_interface))
+            for device_id, name in ends:
+                device = project.devices.get(device_id)
+                iface = device.interfaces.get(name) if device else None
+                if iface is None:
+                    continue
+                link = project.link_at(device_id, iface.parent or iface.name)
+                if link is not None:
+                    found.append(link.id)
+        return found
+
+    def reachability_matrix(self) -> None:
+        project = self.service.project
+        hosts = sorted((d for d in project.devices.values() if d.config.kind == "host"),
+                       key=lambda d: natural_key(d.hostname))
+        if len(hosts) < 2:
+            self.statusBar().showMessage(self.tr("Add at least two end devices."),
+                                         STATUS_TIMEOUT_MS)
+            return
+        text, _ok, _total = matrix_text(Network(project), project, hosts)
+        self._show_analysis(text)
+
     def focus_device(self, device_id: uuid.UUID) -> None:
         item = self.scene.device_items.get(device_id)
         if item is None:
@@ -629,6 +743,9 @@ class MainWindow(QMainWindow):
             self.act_zoom_reset: self.tr("&Actual Size"),
             self.act_analyze: self.tr("&Analyze Topology"),
             self.act_generate: self.tr("&Generate Configuration"),
+            self.act_route_table: self.tr("&Routing Table"),
+            self.act_ping: self.tr("&Ping…"),
+            self.act_matrix: self.tr("Reachability &Matrix"),
             self.act_quit: self.tr("&Quit"), self.act_about: self.tr("&About Netrix"),
             self.act_lang[Language.TURKISH]: "Türkçe",
             self.act_lang[Language.ENGLISH]: "English",

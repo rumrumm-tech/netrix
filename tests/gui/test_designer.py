@@ -2,7 +2,7 @@
 
 import time
 import uuid
-from ipaddress import IPv4Interface
+from ipaddress import IPv4Address, IPv4Interface
 
 import pytest
 from PySide6.QtCore import QPoint, QRectF
@@ -14,7 +14,9 @@ from netrix.app.commands import (
     Connect,
     InstallModule,
     RenameDevice,
+    SetDefaultGateway,
     SetInterfaceIPv4,
+    SetInterfaceState,
 )
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.library import DeviceRegistry
@@ -369,3 +371,96 @@ def test_layer3_switch_routing_and_svi_from_the_panel(window):
     assert "Vlan30" in window.service.project.devices[s].interfaces
     panel.remove_iface_button.click()
     assert "Vlan30" not in window.service.project.devices[s].interfaces
+
+
+def _two_lans(window):
+    """PC0 — R0 =serial= R1 — PC1, addressed, no routing yet."""
+    r0 = window.add_device("cisco.isr.1941", Point())
+    r1 = window.add_device("cisco.isr.1941", Point(x=300))
+    pc0 = window.add_device("generic.pc", Point(y=200))
+    pc1 = window.add_device("generic.pc", Point(x=300, y=200))
+    for r in (r0, r1):
+        window.run_command(InstallModule(r, "0/0", "HWIC-2T"))
+    connect_by_clicks(window, r0, "Serial0/0/0", r1, "Serial0/0/0")
+    connect_by_clicks(window, pc0, "FastEthernet0", r0, "GigabitEthernet0/0")
+    connect_by_clicks(window, pc1, "FastEthernet0", r1, "GigabitEthernet0/0")
+    for device, port, address in ((r0, "Serial0/0/0", "10.0.0.1/30"),
+                                  (r1, "Serial0/0/0", "10.0.0.2/30"),
+                                  (r0, "GigabitEthernet0/0", "192.168.0.1/24"),
+                                  (r1, "GigabitEthernet0/0", "192.168.1.1/24"),
+                                  (pc0, "FastEthernet0", "192.168.0.10/24"),
+                                  (pc1, "FastEthernet0", "192.168.1.10/24")):
+        window.run_command(SetInterfaceIPv4(device, port, IPv4Interface(address)))
+        window.run_command(SetInterfaceState(device, port, True))
+    window.run_command(SetDefaultGateway(pc0, IPv4Address("192.168.0.1")))
+    window.run_command(SetDefaultGateway(pc1, IPv4Address("192.168.1.1")))
+    return r0, r1, pc0, pc1
+
+
+def test_ospf_from_the_routing_dialog_makes_ping_work(window):
+    r0, r1, pc0, _pc1 = _two_lans(window)
+    target = IPv4Address("192.168.1.10")
+    result = window.run_ping(pc0, target)
+    assert not result.ok
+    text = window.output_panel.analysis_view.toPlainText()
+    assert "BAŞARISIZ" in text and "rota yok" in text
+    assert window.output_panel.currentIndex() == 2
+    for router in (r0, r1):
+        window.scene.clearSelection()
+        window.scene.device_items[router].setSelected(True)
+        window.properties_panel.routing_button.click()
+        dialog = window.routing_dialog
+        assert dialog is not None and dialog.isVisible()
+        dialog.ospf_check.click()
+        assert window.service.project.devices[router].config.ospf is not None
+        dialog.add_connected_button.click()
+        dialog.close()
+    assert len(window.service.project.devices[r0].config.ospf.networks) == 2
+    result = window.run_ping(pc0, target)
+    assert result.ok
+    assert "BAŞARILI" in window.output_panel.analysis_view.toPlainText()
+    highlighted = [i for i in window.scene.link_items.values() if i.highlight is not None]
+    assert len(highlighted) == 3
+    window.scene.clearSelection()
+    window.scene.device_items[r0].setSelected(True)
+    window.show_routing_table()
+    table = window.output_panel.analysis_view.toPlainText()
+    assert "O    192.168.1.0/24 [110/65] via 10.0.0.2, Serial0/0/0" in table
+    assert "C    10.0.0.0/30 is directly connected, Serial0/0/0" in table
+    assert "router ospf 1" in window.generator.generate(
+        window.service.project, r0).plain()
+
+
+def test_static_routes_from_the_routing_dialog(window, warnings):
+    r0, r1, pc0, _pc1 = _two_lans(window)
+    window.open_routing_dialog(r0)
+    dialog = window.routing_dialog
+    dialog.network_edit.setText("192.168.1.0 255.255.255.0")
+    dialog.next_hop_edit.setText("10.0.0.2")
+    dialog.add_route_button.click()
+    assert dialog.route_table.rowCount() == 1
+    dialog.network_edit.setText("not a network")
+    dialog.add_route_button.click()
+    assert "Geçersiz adres" in warnings[-1]
+    dialog.close()
+    window.open_routing_dialog(r1)
+    window.routing_dialog.network_edit.setText("default")
+    window.routing_dialog.exit_combo.setCurrentIndex(
+        window.routing_dialog.exit_combo.findData("Serial0/0/0"))
+    window.routing_dialog.add_route_button.click()
+    assert window.run_ping(pc0, IPv4Address("192.168.1.10")).ok
+    window.routing_dialog.route_table.selectRow(0)
+    window.routing_dialog.remove_route_button.click()
+    assert not window.service.project.devices[r1].config.static_routes
+    window.undo()
+    assert window.service.project.devices[r1].config.static_routes
+
+
+def test_reachability_matrix_and_ping_dialog(window, monkeypatch):
+    _r0, _r1, pc0, _pc1 = _two_lans(window)
+    window.reachability_matrix()
+    text = window.output_panel.analysis_view.toPlainText()
+    assert "2 pingden 0 tanesi" in text
+    monkeypatch.setattr(window, "ask_ping", lambda: (pc0, IPv4Address("192.168.0.1")))
+    window.ping()
+    assert window.statusBar().currentMessage() == "Ping başarılı."

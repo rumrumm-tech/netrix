@@ -66,6 +66,7 @@ _SWITCHPORT_MODES = ["dynamic_auto", "dynamic_desirable", "access", "trunk"]
 class PropertiesPanel(QWidget):
     command_requested = Signal(object)  # Command
     input_error = Signal(str)
+    routing_requested = Signal(object)  # device id
 
     def __init__(self, registry: DeviceRegistry, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -128,6 +129,11 @@ class PropertiesPanel(QWidget):
         self.routing_check.setObjectName("ipRouting")
         self.routing_check.clicked.connect(self._apply_routing)
         self.form.addRow(self.routing_check)
+        self.routing_button = QPushButton()
+        self.routing_button.setObjectName("routingButton")
+        self.routing_button.clicked.connect(
+            lambda: self.routing_requested.emit(self.device_id))
+        self.form.addRow(self.routing_button)
         self.add_sub_button = QPushButton()
         self.add_sub_button.setObjectName("addSubinterface")
         self.add_sub_button.clicked.connect(self._add_subinterface)
@@ -218,6 +224,7 @@ class PropertiesPanel(QWidget):
         routing = definition.has(Feature.IP_ROUTING) and device.config.kind == "switch"
         self.routing_check.setVisible(routing)
         self.routing_check.setChecked(bool(getattr(device.config, "ip_routing", False)))
+        self.routing_button.setVisible(device.config.kind == "router" or routing)
         self.add_sub_button.setVisible(definition.has(Feature.SUBINTERFACE_DOT1Q))
         self.add_svi_button.setVisible(definition.has(Feature.SVI_MANAGEMENT))
         has_gateway = device.config.kind in {"host", "switch"}
@@ -452,6 +459,7 @@ class PropertiesPanel(QWidget):
         self.allowed_edit.setToolTip(self.tr("Empty: all VLANs. Example: 10,20-30. "
                                              "“none”: no VLAN."))
         self.routing_check.setText(self.tr("IP routing (ip routing)"))
+        self.routing_button.setText(self.tr("Static Routes and OSPF…"))
         self.add_sub_button.setText(self.tr("Add Sub-interface…"))
         self.add_svi_button.setText(self.tr("Add VLAN Interface…"))
         self.remove_iface_button.setText(self.tr("Delete Interface"))

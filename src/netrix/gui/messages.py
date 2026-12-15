@@ -34,6 +34,9 @@ def command_name(code: str | None) -> str:
         "add_svi": QCoreApplication.translate("Messages", "Add VLAN Interface"),
         "remove_interface": QCoreApplication.translate("Messages", "Delete Interface"),
         "set_ip_routing": QCoreApplication.translate("Messages", "Change IP Routing"),
+        "add_static_route": QCoreApplication.translate("Messages", "Add Static Route"),
+        "remove_static_route": QCoreApplication.translate("Messages", "Delete Static Route"),
+        "set_ospf": QCoreApplication.translate("Messages", "Change OSPF"),
     }
     return names.get(code or "", code or "")
 
@@ -73,6 +76,8 @@ def error_text(error: CommandError) -> str:
         "vlan_in_use": QCoreApplication.translate(
             "Messages", "%1 already has a sub-interface for VLAN %2 on this port."
         ),
+        "route_exists": QCoreApplication.translate("Messages", "%1 already has this route to %2."),
+        "unknown_route": QCoreApplication.translate("Messages", "The route no longer exists."),
         "not_removable": QCoreApplication.translate(
             "Messages", "%1 %2 is part of the device and cannot be deleted."
         ),
@@ -94,6 +99,7 @@ def error_text(error: CommandError) -> str:
         "not_routed_port": [p.get("device"), p.get("interface")],
         "vlan_in_use": [p.get("device"), p.get("vlan")],
         "not_removable": [p.get("device"), p.get("interface")],
+        "route_exists": [p.get("device"), p.get("network")],
     }
     text = texts.get(
         error.code,

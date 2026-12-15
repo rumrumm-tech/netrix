@@ -99,6 +99,7 @@
             "distance": 1
           }
         ],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -181,6 +182,7 @@
       "config": {
         "kind": "router",
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -715,6 +717,7 @@
         "ip_routing": true,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -1253,6 +1256,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -2013,6 +2017,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -2773,6 +2778,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -3533,6 +3539,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -4293,6 +4300,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -5053,6 +5061,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },
@@ -5776,6 +5785,7 @@
         "ip_routing": false,
         "default_gateway": null,
         "static_routes": [],
+        "ospf": null,
         "banner_motd": null,
         "domain_name": null
       },

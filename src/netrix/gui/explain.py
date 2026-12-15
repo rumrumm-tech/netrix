@@ -231,6 +231,55 @@ def _finding_texts() -> dict[str, tuple[str, str]]:
                 "Findings", "Devices in one VLAN should use the same network."
             ),
         ),
+        "static_routes_ignored": (
+            QCoreApplication.translate(
+                "Findings",
+                "Static routes are set, but this switch does not route (ip routing is off).",
+            ),
+            QCoreApplication.translate("Findings", "Turn on ip routing or remove the routes."),
+        ),
+        "static_next_hop_unreachable": (
+            QCoreApplication.translate(
+                "Findings",
+                "The next hop {next_hop} of the route to {network} is not in any of my networks.",
+            ),
+            QCoreApplication.translate(
+                "Findings", "Use the address of a directly connected neighbour as the next hop."
+            ),
+        ),
+        "ospf_network_unused": (
+            QCoreApplication.translate(
+                "Findings",
+                "The OSPF network {network} (area {area}) matches none of my interfaces.",
+            ),
+            QCoreApplication.translate(
+                "Findings", "Check the network and wildcard, or remove the statement."
+            ),
+        ),
+        "ospf_no_neighbors": (
+            QCoreApplication.translate("Findings", "OSPF runs but has no neighbour."),
+            QCoreApplication.translate(
+                "Findings",
+                "Add the link networks to OSPF on both routers, in the same area, "
+                "and do not make them passive.",
+            ),
+        ),
+        "ospf_router_id_duplicate": (
+            QCoreApplication.translate(
+                "Findings", "OSPF router ID {router_id} is also used by {others}."
+            ),
+            QCoreApplication.translate("Findings", "Give every router a unique router-id."),
+        ),
+        "ospf_area_mismatch": (
+            QCoreApplication.translate(
+                "Findings",
+                "This interface is in OSPF area {area}, "
+                "but {peer} {peer_interface} is in area {peer_area}.",
+            ),
+            QCoreApplication.translate(
+                "Findings", "Both ends of a link must be in the same OSPF area."
+            ),
+        ),
         "device_isolated": (
             QCoreApplication.translate("Findings", "The device is not connected to anything."),
             QCoreApplication.translate("Findings", "Connect it or remove it."),

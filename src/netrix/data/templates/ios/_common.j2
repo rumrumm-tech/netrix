@@ -25,6 +25,26 @@ banner motd {{ config.banner_motd | banner }}
 {% endif %}
 {% endmacro %}
 
+{% macro ospf(config) %}
+{% if config.ospf %}
+!@note:ospf process={{ config.ospf.process_id }}
+router ospf {{ config.ospf.process_id }}
+{% if config.ospf.router_id %}
+ router-id {{ config.ospf.router_id }}
+{% endif %}
+{% for name in config.ospf.passive_interfaces %}
+ passive-interface {{ name }}
+{% endfor %}
+{% for statement in config.ospf.networks %}
+ network {{ statement.network.network_address }} {{ statement.network.hostmask }} area {{ statement.area }}
+{% endfor %}
+{% if config.ospf.default_originate %}
+ default-information originate
+{% endif %}
+ exit
+{% endif %}
+{% endmacro %}
+
 {% macro footer() %}
 {% if mode_commands %}
 end

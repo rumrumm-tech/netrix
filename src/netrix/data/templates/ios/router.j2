@@ -23,4 +23,5 @@ interface {{ port.iface.name }}
  exit
 {% endfor %}
 {{ common.routes(config) }}
+{{ common.ospf(config) }}
 {{ common.footer() }}

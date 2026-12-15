@@ -35,6 +35,7 @@ from netrix.core.model import (
     Switchport,
     VlanDef,
 )
+from netrix.core.model.device import OspfConfig, RouterConfig, StaticRoute, SwitchConfig
 from netrix.core.model.interface import Interface, InterfaceKind, Medium
 from netrix.core.model.patch import Patch
 from netrix.core.model.text import ShortName
@@ -459,6 +460,71 @@ class SetIpRouting(Command):
             raise CommandError("not_supported", device=device.hostname)
         config = device.config.model_copy(update={"ip_routing": self.enabled})
         return Patch(devices={device.id: _updated_device(device, config=config.model_dump())})
+
+
+def _routing_config(ctx: Context, device: Device) -> RouterConfig | SwitchConfig:
+    config = device.config
+    if not isinstance(config, RouterConfig | SwitchConfig):
+        raise CommandError("not_supported", device=device.hostname)
+    if isinstance(config, SwitchConfig):
+        _feature(ctx, device, Feature.IP_ROUTING)
+    return config
+
+
+@dataclass(frozen=True)
+class AddStaticRoute(Command):
+    device_id: uuid.UUID
+    route: StaticRoute
+    code = "add_static_route"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        config = _routing_config(ctx, device)
+        if self.route.exit_interface is not None:
+            _check_interface(device, self.route.exit_interface)
+        if self.route in config.static_routes:
+            raise CommandError("route_exists", device=device.hostname,
+                               network=str(self.route.network))
+        routes = [*config.static_routes, self.route]
+        updated = config.model_copy(update={"static_routes": routes})
+        return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
+
+
+@dataclass(frozen=True)
+class RemoveStaticRoute(Command):
+    device_id: uuid.UUID
+    route: StaticRoute
+    code = "remove_static_route"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        config = _routing_config(ctx, device)
+        if self.route not in config.static_routes:
+            raise CommandError("unknown_route", device=device.hostname)
+        routes = [r for r in config.static_routes if r != self.route]
+        updated = config.model_copy(update={"static_routes": routes})
+        return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
+
+
+@dataclass(frozen=True)
+class SetOspf(Command):
+    """Replace the OSPF settings of a router or layer 3 switch (None turns OSPF off)."""
+
+    device_id: uuid.UUID
+    ospf: OspfConfig | None
+    code = "set_ospf"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        if not isinstance(device.config, RouterConfig | SwitchConfig) or \
+                device.model_ref not in ctx.registry or \
+                not ctx.registry.get(device.model_ref).has(Feature.OSPF):
+            raise CommandError("not_supported", device=device.hostname)
+        if self.ospf is not None:
+            for name in self.ospf.passive_interfaces:
+                _check_interface(device, name)
+        updated = device.config.model_copy(update={"ospf": self.ospf})
+        return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
 
 
 # --- VLANs and project -------------------------------------------------------------------

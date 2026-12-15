@@ -7,6 +7,7 @@ import uuid
 
 from PySide6.QtCore import QLineF, QPointF, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import (
+    QColor,
     QDragEnterEvent,
     QDragMoveEvent,
     QDropEvent,
@@ -107,6 +108,14 @@ class TopologyScene(QGraphicsScene):
                 self.link_items[link_id] = item
             else:
                 item.update_from(link)
+
+    def highlight_links(self, colours: dict[uuid.UUID, QColor]) -> None:
+        """Colour some links (e.g. a ping path); every other link goes back to normal."""
+        for link_id, item in self.link_items.items():
+            colour = colours.get(link_id)
+            if item.highlight != colour:
+                item.highlight = colour
+                item.update()
 
     def reset(self, project: Project) -> None:
         for item in [*self.device_items.values(), *self.link_items.values()]:

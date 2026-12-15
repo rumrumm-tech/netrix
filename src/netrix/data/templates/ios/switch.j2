@@ -56,4 +56,7 @@ interface {{ port.iface.name }}
 ip default-gateway {{ config.default_gateway }}
 {% endif %}
 {{ common.routes(config) }}
+{% if config.ip_routing %}
+{{ common.ospf(config) }}
+{% endif %}
 {{ common.footer() }}

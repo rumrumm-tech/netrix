@@ -85,6 +85,8 @@ class OutputPanel(QTabWidget):
         self.findings_view.itemActivated.connect(self._activated)
         self.analysis_view = QPlainTextEdit(self)
         self.analysis_view.setReadOnly(True)
+        self.analysis_view.setLineWrapMode(QPlainTextEdit.LineWrapMode.NoWrap)
+        self.analysis_view.setFont(QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont))
         self.addTab(self.cli, "")
         self.addTab(self.findings_view, "")
         self.addTab(self.analysis_view, "")

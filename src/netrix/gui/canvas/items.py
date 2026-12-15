@@ -182,6 +182,7 @@ class LinkItem(QGraphicsLineItem):
     def __init__(self, link: Link) -> None:
         super().__init__()
         self.link_id: uuid.UUID = link.id
+        self.highlight: QColor | None = None
         self.setFlag(QGraphicsItem.GraphicsItemFlag.ItemIsSelectable)
         self.setZValue(1)
         self.label_a = QGraphicsSimpleTextItem(self)
@@ -227,6 +228,10 @@ class LinkItem(QGraphicsLineItem):
               widget: QWidget | None = None) -> None:
         selected = bool(option.state & QStyle.StateFlag.State_Selected)
         pen = QPen(self._pen)
+        if self.highlight is not None:
+            pen.setColor(self.highlight)
+            pen.setStyle(Qt.PenStyle.SolidLine)
+            pen.setWidthF(4)
         if selected:
             pen.setColor(dark.ACCENT)
             pen.setWidthF(3)

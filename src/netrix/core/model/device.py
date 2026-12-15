@@ -49,9 +49,27 @@ class StaticRoute(ModelBase):
         return self.network.prefixlen == 0
 
 
+class OspfNetwork(ModelBase):
+    """``network <address> <wildcard> area <area>``: interfaces inside join OSPF."""
+
+    network: IPv4Network
+    area: int = Field(default=0, ge=0, le=4294967295)
+
+
+class OspfConfig(ModelBase):
+    """Single-process OSPFv2 as taught in CCNA labs."""
+
+    process_id: int = Field(default=1, ge=1, le=65535)
+    router_id: IPv4Address | None = None
+    networks: list[OspfNetwork] = Field(default_factory=list, max_length=1000)
+    passive_interfaces: list[str] = Field(default_factory=list, max_length=1024)
+    default_originate: bool = False
+
+
 class RouterConfig(ModelBase):
     kind: Literal["router"] = "router"
     static_routes: list[StaticRoute] = Field(default_factory=list, max_length=1000)
+    ospf: OspfConfig | None = None
     banner_motd: SingleLine | None = None
     domain_name: SingleLine | None = None
 
@@ -61,6 +79,7 @@ class SwitchConfig(ModelBase):
     ip_routing: bool = False
     default_gateway: IPv4Address | None = None
     static_routes: list[StaticRoute] = Field(default_factory=list, max_length=1000)
+    ospf: OspfConfig | None = None
     banner_motd: SingleLine | None = None
     domain_name: SingleLine | None = None
 

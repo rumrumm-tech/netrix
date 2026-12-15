@@ -7,6 +7,7 @@ from ipaddress import IPv4Address, IPv4Interface
 
 from netrix.app.commands import (
     AddDevice,
+    AddStaticRoute,
     AddSubinterface,
     AddSvi,
     Connect,
@@ -16,12 +17,14 @@ from netrix.app.commands import (
     SetInterfaceIPv4,
     SetInterfaceState,
     SetIpRouting,
+    SetOspf,
     SetSwitchport,
     SetVlan,
 )
 from netrix.app.project_service import ProjectService
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import CableType, Endpoint, Point
+from netrix.core.model.device import OspfConfig, OspfNetwork, StaticRoute
 from netrix.core.model.interface import Switchport
 
 REGISTRY = DeviceRegistry.builtin()
@@ -78,6 +81,15 @@ class Lab:
 
     def routing(self, device: uuid.UUID, enabled: bool = True) -> None:
         self.service.execute(SetIpRouting(device, enabled))
+
+    def route(self, device: uuid.UUID, network: str, next_hop: str | None = None,
+              exit_interface: str | None = None) -> None:
+        self.service.execute(AddStaticRoute(device, StaticRoute(
+            network=network, next_hop=next_hop, exit_interface=exit_interface)))
+
+    def ospf(self, device: uuid.UUID, *networks: str, area: int = 0, **settings: object) -> None:
+        statements = [OspfNetwork(network=n, area=area) for n in networks]
+        self.service.execute(SetOspf(device, OspfConfig(networks=statements, **settings)))
 
     def vlan(self, vlan_id: int, name: str) -> None:
         self.service.execute(SetVlan(vlan_id, name))
@@ -139,4 +151,30 @@ def layer3_switch() -> tuple[Lab, dict[str, uuid.UUID]]:
     lab.gateway(ids["pc10"], "10.10.0.1")
     lab.ip(ids["pc20"], "FastEthernet0", "10.20.0.10/24")
     lab.gateway(ids["pc20"], "10.20.0.1")
+    return lab, ids
+
+
+def three_routers() -> tuple[Lab, dict[str, uuid.UUID]]:
+    """PC1 — R1 =serial= R2 =serial= R3 — PC3, addressed but with no routing yet."""
+    lab = Lab()
+    ids = {name: lab.add("cisco.isr.1941") for name in ("r1", "r2", "r3")}
+    ids["pc1"], ids["pc3"] = lab.add("generic.pc"), lab.add("generic.pc")
+    for r in ("r1", "r2", "r3"):
+        lab.module(ids[r])
+    lab.link(ids["r1"], "Serial0/0/0", ids["r2"], "Serial0/0/0", CableType.SERIAL)
+    lab.link(ids["r2"], "Serial0/0/1", ids["r3"], "Serial0/0/0", CableType.SERIAL)
+    lab.link(ids["pc1"], "FastEthernet0", ids["r1"], "GigabitEthernet0/0",
+             CableType.COPPER_CROSSOVER)
+    lab.link(ids["pc3"], "FastEthernet0", ids["r3"], "GigabitEthernet0/0",
+             CableType.COPPER_CROSSOVER)
+    lab.ip(ids["r1"], "Serial0/0/0", "10.0.12.1/30")
+    lab.ip(ids["r2"], "Serial0/0/0", "10.0.12.2/30")
+    lab.ip(ids["r2"], "Serial0/0/1", "10.0.23.1/30")
+    lab.ip(ids["r3"], "Serial0/0/0", "10.0.23.2/30")
+    lab.ip(ids["r1"], "GigabitEthernet0/0", "192.168.1.1/24")
+    lab.ip(ids["r3"], "GigabitEthernet0/0", "192.168.3.1/24")
+    lab.ip(ids["pc1"], "FastEthernet0", "192.168.1.10/24")
+    lab.gateway(ids["pc1"], "192.168.1.1")
+    lab.ip(ids["pc3"], "FastEthernet0", "192.168.3.10/24")
+    lab.gateway(ids["pc3"], "192.168.3.1")
     return lab, ids
