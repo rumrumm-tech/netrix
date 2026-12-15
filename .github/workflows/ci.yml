@@ -29,3 +29,10 @@ jobs:
       - run: pytest
       - name: Bundle smoke build
         run: python tools/build.py
+      - name: Upload Windows build
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Netrix-Windows
+          path: dist/netrix/
+          retention-days: 14

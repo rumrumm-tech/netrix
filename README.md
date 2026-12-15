@@ -9,6 +9,15 @@ designing and analysing network topologies and generating Cisco IOS configuratio
 > **Durum / Status:** geliştirme aşamasında (M0, altyapı). Henüz kullanıma hazır değildir.
 > Pre-alpha; not ready for use.
 
+## Windows'ta deneme / Try it on Windows
+
+Her gönderimden sonra GitHub Actions bir Windows sürümü üretir: **Actions** sekmesinde son
+**CI** çalışmasını açın, **Artifacts** bölümünden `Netrix-Windows` dosyasını indirin, zip'i
+açın ve `netrix.exe` dosyasını çalıştırın. Kurulum gerekmez.
+
+Every push builds a Windows version: open the latest **CI** run under **Actions**, download
+`Netrix-Windows` from **Artifacts**, unzip it and run `netrix.exe`. No installation needed.
+
 ## Geliştirme / Development
 
 Gereksinim: Python 3.12.
