@@ -69,7 +69,9 @@ def test_ios_versions_are_verified_only_with_show_version_evidence(registry):
         if definition.ios is not None and definition.ios.verified:
             assert any("show version" in s for s in definition.sources)
             verified.add(definition.id)
-    assert verified == {"cisco.isr.1941", "cisco.isr.2911"}
+    assert verified == {
+        "cisco.isr.1941", "cisco.isr.2911", "cisco.catalyst.2960-24tt", "cisco.catalyst.3560-24ps"
+    }
 
 
 def test_routers_match_packet_tracer_show_version(registry):

@@ -12,7 +12,7 @@ ios:
   family: "12.2"
   version: 12.2(37)SE1
   image: c3560-advipservicesk9-mz.122-37.SE1.bin
-  verified: false
+  verified: true
 default_admin_up: true
 features:
   - switchport
@@ -33,4 +33,4 @@ virtual_interfaces:
   - {name: Vlan1, kind: svi}
 sources:
   - Cisco Catalyst 3560 data sheet (24 x 10/100 PoE + 2 SFP)
-  - Packet Tracer 3560-24PS model; IOS image to be confirmed with `show version`
+  - "Packet Tracer 3560-24PS `show version` (2026-12-15): IOS 12.2(37)SE1 (C3560-ADVIPSERVICESK9-M), 24 FE + 2 GE confirmed; image file name not shown"
