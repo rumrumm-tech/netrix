@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import uuid
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from ipaddress import IPv4Network
 from typing import Literal, Self
@@ -21,6 +22,51 @@ MAX_LINKS = 8000
 
 def _now() -> datetime:
     return datetime.now(UTC)
+
+
+class IntegrityError(ValueError):
+    """The topology references something that does not exist or reuses an interface."""
+
+
+def check_integrity(devices: Mapping[uuid.UUID, Device], links: Mapping[uuid.UUID, Link],
+                    vlans: Mapping[int, VlanDef]) -> None:
+    """Structural rules every project must satisfy. Raises :class:`IntegrityError`."""
+    for key, device in devices.items():
+        if key != device.id:
+            msg = f"device key {key} does not match device id {device.id}"
+            raise IntegrityError(msg)
+    for vlan_key, vlan in vlans.items():
+        if vlan_key != vlan.id:
+            msg = f"VLAN key {vlan_key} does not match VLAN id {vlan.id}"
+            raise IntegrityError(msg)
+    used: dict[tuple[uuid.UUID, str], uuid.UUID] = {}
+    for key, link in links.items():
+        if key != link.id:
+            msg = f"link key {key} does not match link id {link.id}"
+            raise IntegrityError(msg)
+        for end in link.endpoints():
+            _check_endpoint(devices, link.id, end)
+            slot = (end.device_id, end.interface)
+            if slot in used:
+                msg = (f"interface {end.interface} is used by two links "
+                       f"({used[slot]} and {link.id})")
+                raise IntegrityError(msg)
+            used[slot] = link.id
+
+
+def _check_endpoint(devices: Mapping[uuid.UUID, Device], link_id: uuid.UUID,
+                    end: Endpoint) -> None:
+    device = devices.get(end.device_id)
+    if device is None:
+        msg = f"link {link_id} refers to a missing device {end.device_id}"
+        raise IntegrityError(msg)
+    iface = device.interfaces.get(end.interface)
+    if iface is None:
+        msg = f"link {link_id} refers to missing interface {device.hostname} {end.interface}"
+        raise IntegrityError(msg)
+    if not iface.is_connectable:
+        msg = f"{device.hostname} {end.interface} is not a physical port"
+        raise IntegrityError(msg)
 
 
 class VlanDef(ModelBase):
@@ -59,41 +105,8 @@ class Project(ModelBase):
 
     @model_validator(mode="after")
     def _integrity(self) -> Self:
-        for key, device in self.devices.items():
-            if key != device.id:
-                msg = f"device key {key} does not match device id {device.id}"
-                raise ValueError(msg)
-        for vlan_key, vlan in self.vlans.items():
-            if vlan_key != vlan.id:
-                msg = f"VLAN key {vlan_key} does not match VLAN id {vlan.id}"
-                raise ValueError(msg)
-        used: dict[tuple[uuid.UUID, str], uuid.UUID] = {}
-        for key, link in self.links.items():
-            if key != link.id:
-                msg = f"link key {key} does not match link id {link.id}"
-                raise ValueError(msg)
-            for end in link.endpoints():
-                self._check_endpoint(link.id, end)
-                slot = (end.device_id, end.interface)
-                if slot in used:
-                    msg = (f"interface {end.interface} is used by two links "
-                           f"({used[slot]} and {link.id})")
-                    raise ValueError(msg)
-                used[slot] = link.id
+        check_integrity(self.devices, self.links, self.vlans)
         return self
-
-    def _check_endpoint(self, link_id: uuid.UUID, end: Endpoint) -> None:
-        device = self.devices.get(end.device_id)
-        if device is None:
-            msg = f"link {link_id} refers to a missing device {end.device_id}"
-            raise ValueError(msg)
-        iface = device.interfaces.get(end.interface)
-        if iface is None:
-            msg = f"link {link_id} refers to missing interface {device.hostname} {end.interface}"
-            raise ValueError(msg)
-        if not iface.is_connectable:
-            msg = f"{device.hostname} {end.interface} is not a physical port"
-            raise ValueError(msg)
 
     # --- derived lookups (never stored) -------------------------------------------------
 
