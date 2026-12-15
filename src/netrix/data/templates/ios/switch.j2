@@ -1,0 +1,59 @@
+{% import "_common.j2" as common with context %}
+{{ common.header(device) }}
+{% if vlans and has_feature("vlan_database") %}
+!@note:vlans
+{% for vlan in vlans %}
+vlan {{ vlan.id }}
+ name {{ vlan.name }}
+ exit
+{% endfor %}
+{% endif %}
+{% if config.ip_routing and has_feature("ip_routing") %}
+!@note:ip_routing
+ip routing
+{% endif %}
+{% for port in ports %}
+interface {{ port.iface.name }}
+{% if port.iface.description %}
+ description {{ port.iface.description }}
+{% endif %}
+{% set sp = port.iface.switchport %}
+{% if sp %}
+{% if sp.mode == "access" %}
+!@note:access vlan={{ sp.access_vlan }}
+ switchport mode access
+{% if sp.access_vlan != 1 %}
+ switchport access vlan {{ sp.access_vlan }}
+{% endif %}
+{% elif sp.mode == "trunk" %}
+{% if port.trunk_encapsulation %}
+!@note:trunk_encapsulation
+ switchport trunk encapsulation dot1q
+{% endif %}
+!@note:trunk
+ switchport mode trunk
+{% if sp.native_vlan != 1 %}
+ switchport trunk native vlan {{ sp.native_vlan }}
+{% endif %}
+{% if sp.allowed_vlans is not none %}
+ switchport trunk allowed vlan {{ sp.allowed_vlans | vlan_ranges if sp.allowed_vlans else "none" }}
+{% endif %}
+{% elif sp.mode == "dynamic_desirable" %}
+ switchport mode dynamic desirable
+{% endif %}
+{% endif %}
+{% if port.iface.ipv4 %}
+{% if port.iface.kind == "svi" %}
+!@note:svi
+{% endif %}
+ ip address {{ port.iface.ipv4 | address }}
+{% endif %}
+{{ common.state(port) }}
+ exit
+{% endfor %}
+{% if config.default_gateway and not config.ip_routing %}
+!@note:default_gateway
+ip default-gateway {{ config.default_gateway }}
+{% endif %}
+{{ common.routes(config) }}
+{{ common.footer() }}

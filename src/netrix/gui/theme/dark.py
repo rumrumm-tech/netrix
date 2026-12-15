@@ -19,6 +19,8 @@ ON_ACCENT = QColor("#03140a")
 CANVAS = QColor("#070d0a")
 GRID_MINOR = QColor("#0f1913")
 GRID_MAJOR = QColor("#16271d")
+ERROR = QColor("#ff5d6c")
+WARNING = QColor("#ffc145")
 
 _STYLE_SHEET = f"""
 QMainWindow::separator {{ background: {BORDER.name()}; width: 1px; height: 1px; }}

@@ -9,7 +9,7 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QPoint, Qt
+from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
@@ -35,13 +35,17 @@ from netrix.core.analysis.cabling import (
     free_ports,
     recommend_cable,
 )
+from netrix.core.config import ConfigGenerator, GenerationError
+from netrix.core.io.files import atomic_write_text
 from netrix.core.io.native import FILE_SUFFIX, ProjectFileError
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import Device, Endpoint, Interface, Point
 from netrix.core.model.patch import ChangeSet
+from netrix.core.validation import Finding, Severity, summarize, validate
 from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
+from netrix.gui.explain import render_config
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.icons import app_icon, icon_path
 from netrix.gui.messages import cable_name, cable_reason, cabling_error, command_name, error_text
@@ -49,6 +53,7 @@ from netrix.gui.panels.library import DeviceLibraryPanel
 from netrix.gui.panels.output import OutputPanel
 from netrix.gui.panels.properties import PropertiesPanel
 
+ANALYSIS_DELAY_MS = 250
 STATUS_TIMEOUT_MS = 8000
 
 
@@ -73,6 +78,13 @@ class MainWindow(QMainWindow):
         self.service = service or ProjectService(registry)
         self.bridge = ProjectBridge(self.service, self)
         self._connect_source: tuple[uuid.UUID, str] | None = None
+        self.generator = ConfigGenerator(registry)
+        self.findings: list[Finding] = []
+        self._cli_scope: list[uuid.UUID] | None = None
+        self._analysis_timer = QTimer(self)
+        self._analysis_timer.setSingleShot(True)
+        self._analysis_timer.setInterval(ANALYSIS_DELAY_MS)
+        self._analysis_timer.timeout.connect(self.refresh_analysis)
         self.setObjectName("mainWindow")
         self.resize(1400, 860)
 
@@ -95,11 +107,14 @@ class MainWindow(QMainWindow):
         self._create_toolbar()
         self.zoom_label = QLabel(self)
         self.mode_label = QLabel(self)
+        self.findings_label = QLabel(self)
+        self.statusBar().addPermanentWidget(self.findings_label)
         self.statusBar().addPermanentWidget(self.mode_label)
         self.statusBar().addPermanentWidget(self.zoom_label)
         self._wire()
         self.scene.reset(self.service.project)
         self.retranslate()
+        self.refresh_analysis()
 
     # --- construction ------------------------------------------------------------------
 
@@ -133,8 +148,8 @@ class MainWindow(QMainWindow):
         # Not implemented yet: disabled so the UI never claims a feature it lacks.
         self.act_import = self._action(sp.SP_ArrowDown, enabled=False)
         self.act_export = self._action(sp.SP_ArrowUp, enabled=False)
-        self.act_analyze = self._action(sp.SP_BrowserReload, "F5", enabled=False)
-        self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6", enabled=False)
+        self.act_analyze = self._action(sp.SP_BrowserReload, "F5")
+        self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6")
         self.act_undo = self._action(sp.SP_ArrowBack, keys.Undo)
         self.act_redo = self._action(sp.SP_ArrowForward, keys.Redo)
         self.act_delete = self._action(sp.SP_TrashIcon, keys.Delete)
@@ -236,6 +251,10 @@ class MainWindow(QMainWindow):
         self.properties_panel.command_requested.connect(self.run_command)
         self.properties_panel.input_error.connect(self._show_error)
         self.bridge.changed.connect(self._project_changed)
+        self.act_analyze.triggered.connect(self.analyze)
+        self.act_generate.triggered.connect(self.generate_config)
+        self.output_panel.finding_activated.connect(self.focus_device)
+        self.output_panel.cli.save_requested.connect(self.save_config)
         self.bridge.history_changed.connect(self._update_history_state)
 
     # --- commands ----------------------------------------------------------------------
@@ -276,6 +295,7 @@ class MainWindow(QMainWindow):
         self.scene.sync(self.service.project, changes)
         self.properties_panel.project = self.service.project
         self.properties_panel.refresh()
+        self._analysis_timer.start()
 
     def _selection_changed(self) -> None:
         devices, links = self.scene.selected_ids()
@@ -404,8 +424,7 @@ class MainWindow(QMainWindow):
     def new_project(self) -> None:
         if self.maybe_save():
             self.service.new_project(self.tr("Untitled"))
-            self.scene.reset(self.service.project)
-            self._update_history_state()
+            self._project_replaced()
 
     def open_project(self, path: Path | None = None) -> bool:
         if not self.maybe_save():
@@ -423,11 +442,104 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, APP_NAME, self.tr("The project could not be opened.")
                                 + "\n\n" + str(exc))
             return False
-        self.scene.reset(self.service.project)
+        self._project_replaced()
         self.settings.add_recent(str(path))
         self._store.save(self.settings)
-        self._update_history_state()
         return True
+
+    def _project_replaced(self) -> None:
+        self.scene.reset(self.service.project)
+        self._update_history_state()
+        self._cli_scope = None
+        self.output_panel.cli.set_text("")
+        self.refresh_analysis()
+
+    # --- analysis and configuration -----------------------------------------------------
+
+    def refresh_analysis(self) -> None:
+        """Re-run validation (debounced after every change) and refresh generated CLI."""
+        self._analysis_timer.stop()
+        self.findings = validate(self.service.project, self.registry)
+        self.output_panel.show_findings(self.service.project, self.findings)
+        self._update_findings_label()
+        if self._cli_scope is not None:
+            self._show_config(self._cli_scope)
+
+    def analyze(self) -> None:
+        self.refresh_analysis()
+        self.output_dock.show()
+        self.output_panel.setCurrentIndex(1)
+
+    def _update_findings_label(self) -> None:
+        counts = summarize(self.findings)
+        if not self.findings:
+            self.findings_label.setText(self.tr("No problems found"))
+            return
+        self.findings_label.setText(
+            self.tr("%1 errors, %2 warnings, %3 notes")
+            .replace("%1", str(counts[Severity.ERROR]))
+            .replace("%2", str(counts[Severity.WARNING]))
+            .replace("%3", str(counts[Severity.INFO])))
+
+    def generate_config(self) -> None:
+        """Generate CLI for the selected routers/switches, or for all of them."""
+        selected, _links = self.scene.selected_ids()
+        devices = self.service.project.devices
+        scope = [d for d in selected if d in devices and self.generator.supports(devices[d])]
+        if not scope:
+            scope = [d.id for d in devices.values() if self.generator.supports(d)]
+        if not scope:
+            self.statusBar().showMessage(
+                self.tr("Add a router or switch to generate a configuration."),
+                STATUS_TIMEOUT_MS)
+            return
+        self._cli_scope = scope
+        self._show_config(scope)
+        self.output_dock.show()
+        self.output_panel.setCurrentIndex(0)
+
+    def _show_config(self, scope: list[uuid.UUID]) -> None:
+        project = self.service.project
+        explain = self.settings.mode is UserMode.EDUCATION
+        blocks: list[tuple[str, str]] = []
+        for device_id in scope:
+            if device_id not in project.devices:
+                continue
+            try:
+                result = self.generator.generate(project, device_id)
+            except GenerationError as exc:
+                blocks.append(("", f"! {exc.code}"))
+                continue
+            blocks.append((result.hostname, render_config(result.lines, explain=explain)))
+        blocks.sort(key=lambda block: block[0])
+        separator = "\n" + "!" * 60 + "\n\n"
+        self.output_panel.cli.set_text(separator.join(text for _name, text in blocks))
+
+    def save_config(self) -> None:
+        text = self.output_panel.cli.text.toPlainText()
+        if not text.strip():
+            return
+        name, _ = QFileDialog.getSaveFileName(
+            self, self.tr("Save Configuration"), self.service.project.name + ".txt",
+            self.tr("Text files (*.txt)"))
+        if not name:
+            return
+        try:
+            atomic_write_text(Path(name), text)
+        except OSError as exc:
+            QMessageBox.warning(self, APP_NAME, self.tr("The file could not be saved.")
+                                + "\n\n" + str(exc))
+            return
+        self.statusBar().showMessage(self.tr("Saved: %1").replace("%1", name),
+                                     STATUS_TIMEOUT_MS)
+
+    def focus_device(self, device_id: uuid.UUID) -> None:
+        item = self.scene.device_items.get(device_id)
+        if item is None:
+            return
+        self.scene.clearSelection()
+        item.setSelected(True)
+        self.view.centerOn(item)
 
     def save_project(self) -> bool:
         if self.service.path is None:
@@ -467,6 +579,8 @@ class MainWindow(QMainWindow):
         self.act_mode[mode].setChecked(True)
         self._store.save(self.settings)
         self._update_mode_label()
+        if self._cli_scope is not None:
+            self._show_config(self._cli_scope)
 
     def _update_zoom_label(self, zoom: float | None = None) -> None:
         value = self.view.zoom if zoom is None else zoom
@@ -489,6 +603,7 @@ class MainWindow(QMainWindow):
         )
 
     def retranslate(self) -> None:
+        self._update_findings_label()
         self.library_dock.setWindowTitle(self.tr("Device Library"))
         self.properties_dock.setWindowTitle(self.tr("Properties"))
         self.output_dock.setWindowTitle(self.tr("Configuration and Analysis"))

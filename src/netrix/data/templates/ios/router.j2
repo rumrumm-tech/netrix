@@ -1,0 +1,26 @@
+{% import "_common.j2" as common with context %}
+{{ common.header(device) }}
+{% for port in ports %}
+interface {{ port.iface.name }}
+{% if port.iface.description %}
+ description {{ port.iface.description }}
+{% endif %}
+{% if port.iface.dot1q_vlan is not none %}
+!@note:dot1q vlan={{ port.iface.dot1q_vlan }}
+ encapsulation dot1Q {{ port.iface.dot1q_vlan }}
+{% endif %}
+{% if port.iface.ipv4 %}
+ ip address {{ port.iface.ipv4 | address }}
+{% endif %}
+{% if port.clock_rate %}
+!@note:clock_rate rate={{ port.clock_rate }}
+ clock rate {{ port.clock_rate }}
+{% endif %}
+{% if port.iface.admin_up and not default_up(port.iface, definition) %}
+!@note:no_shutdown
+{% endif %}
+{{ common.state(port) }}
+ exit
+{% endfor %}
+{{ common.routes(config) }}
+{{ common.footer() }}

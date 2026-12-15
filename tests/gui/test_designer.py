@@ -2,13 +2,20 @@
 
 import time
 import uuid
+from ipaddress import IPv4Interface
 
 import pytest
 from PySide6.QtCore import QPoint, QRectF
 from PySide6.QtGui import QImage, QPainter
-from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
-from netrix.app.commands import AddDevice, Connect, InstallModule, RenameDevice
+from netrix.app.commands import (
+    AddDevice,
+    Connect,
+    InstallModule,
+    RenameDevice,
+    SetInterfaceIPv4,
+)
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import CableType, Endpoint, Point
@@ -230,3 +237,56 @@ def test_unknown_device_id_in_clicks_is_ignored(window):
     window.set_connect_mode(True)
     fake = type("Item", (), {"device_id": uuid.uuid4()})()
     window._connect_clicked(fake, QPoint())  # must not raise
+
+
+def test_live_findings_and_jump_to_device(window, qtbot):
+    pc = window.add_device("generic.pc", Point())
+    s = window.add_device("cisco.catalyst.2960-24tt", Point(x=0, y=200))
+    connect_by_clicks(window, pc, "FastEthernet0", s, "FastEthernet0/1")
+    window.refresh_analysis()
+    codes = [f.code for f in window.findings]
+    assert codes == ["host_without_address"]
+    assert window.findings_label.text() == "0 hata, 1 uyarı, 0 not"
+    panel = window.output_panel
+    assert panel.tabText(1) == "Bulgular (1)"
+    row = panel.findings_view.topLevelItem(0)
+    assert (row.text(0), row.text(1)) == ("Uyarı", "PC0")
+    assert "IP adresi yok" in row.text(3)
+    panel.findings_view.itemActivated.emit(row, 0)
+    assert window.scene.selected_ids()[0] == {pc}
+    # changes are re-analysed automatically after a short delay
+    window.run_command(SetInterfaceIPv4(pc, "FastEthernet0", IPv4Interface("10.0.0.5/24")))
+    qtbot.waitUntil(lambda: [f.code for f in window.findings] == ["gateway_missing"])
+
+
+def test_generate_config_for_selection_and_all(window, tmp_path, monkeypatch):
+    r = window.add_device("cisco.isr.1941", Point())
+    s = window.add_device("cisco.catalyst.2960-24tt", Point(x=0, y=200))
+    window.add_device("generic.pc", Point(x=0, y=400))
+    window.scene.device_items[r].setSelected(True)
+    window.generate_config()
+    text = window.output_panel.cli_view.toPlainText()
+    assert "hostname Router0" in text and "Switch0" not in text
+    assert "! Router0: Netrix tarafından üretildi" in text  # education mode explains
+    window.change_mode(UserMode.PROFESSIONAL)
+    assert "!" not in window.output_panel.cli_view.toPlainText()
+    window.scene.clearSelection()
+    window.generate_config()
+    text = window.output_panel.cli_view.toPlainText()
+    assert "hostname Router0" in text and "hostname Switch0" in text and "PC0" not in text
+    # the CLI follows later edits
+    window.run_command(RenameDevice(s, "Kat1-SW"))
+    window.refresh_analysis()
+    assert "hostname Kat1-SW" in window.output_panel.cli_view.toPlainText()
+    target = tmp_path / "config.txt"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(target), ""))
+    window.output_panel.cli.save_button.click()
+    assert "hostname Kat1-SW" in target.read_text(encoding="utf-8")
+    window.output_panel.cli.copy_button.click()
+    assert "hostname Router0" in QApplication.clipboard().text()
+
+
+def test_generate_without_routers_explains(window):
+    window.add_device("generic.pc", Point())
+    window.generate_config()
+    assert "router veya switch" in window.statusBar().currentMessage()

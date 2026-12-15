@@ -1,0 +1,41 @@
+{% macro header(device) %}
+!@note:header hostname={{ device.hostname }}
+{% if mode_commands %}
+enable
+configure terminal
+{% endif %}
+!@note:hostname
+hostname {{ device.hostname }}
+!@note:no_domain_lookup
+no ip domain-lookup
+{% if config.domain_name %}
+ip domain-name {{ config.domain_name }}
+{% endif %}
+{% if config.banner_motd %}
+banner motd {{ config.banner_motd | banner }}
+{% endif %}
+{% endmacro %}
+
+{% macro routes(config) %}
+{% if config.static_routes %}
+!@note:static_routes
+{% for route in config.static_routes %}
+{{ route | route }}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% macro footer() %}
+{% if mode_commands %}
+end
+!@note:save
+{% endif %}
+{% endmacro %}
+
+{% macro state(port) %}
+{% if not port.iface.admin_up %}
+ shutdown
+{% elif not default_up(port.iface, definition) %}
+ no shutdown
+{% endif %}
+{% endmacro %}
