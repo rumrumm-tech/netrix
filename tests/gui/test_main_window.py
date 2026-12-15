@@ -58,9 +58,11 @@ def test_zoom_is_clamped(window):
 
 
 def test_unimplemented_features_are_disabled(window):
-    for action in (window.act_new, window.act_open, window.act_save, window.act_import,
-                   window.act_export, window.act_analyze, window.act_generate):
+    for action in (window.act_import, window.act_export, window.act_analyze,
+                   window.act_generate):
         assert not action.isEnabled()
+    for action in (window.act_new, window.act_open, window.act_save, window.act_connect):
+        assert action.isEnabled()
 
 
 def test_library_lists_every_device_model(window):

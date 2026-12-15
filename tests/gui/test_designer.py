@@ -1,0 +1,232 @@
+"""End-to-end designer workflows driven through the main window (no real mouse needed)."""
+
+import time
+import uuid
+
+import pytest
+from PySide6.QtCore import QPoint, QRectF
+from PySide6.QtGui import QImage, QPainter
+from PySide6.QtWidgets import QApplication, QMessageBox
+
+from netrix.app.commands import AddDevice, Connect, InstallModule, RenameDevice
+from netrix.app.settings import Language, Settings, SettingsStore, UserMode
+from netrix.core.library import DeviceRegistry
+from netrix.core.model import CableType, Endpoint, Point
+from netrix.gui.i18n import LanguageManager
+from netrix.gui.main_window import MainWindow
+
+pytestmark = pytest.mark.gui
+REGISTRY = DeviceRegistry.builtin()
+
+
+@pytest.fixture
+def warnings(monkeypatch):
+    shown = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda *a, **k: shown.append(a[2]))
+    monkeypatch.setattr(QMessageBox, "question",
+                        lambda *a, **k: QMessageBox.StandardButton.Discard)
+    return shown
+
+
+@pytest.fixture
+def window(qtbot, tmp_path, warnings):
+    languages = LanguageManager(QApplication.instance())
+    languages.set_language(Language.TURKISH)
+    win = MainWindow(Settings(), SettingsStore(tmp_path), languages, REGISTRY)
+    qtbot.addWidget(win)
+    win.show()
+    yield win
+    win.service.history.mark_clean()  # no save prompt on close
+    languages.set_language(Language.ENGLISH)
+
+
+def connect_by_clicks(window, a, a_port, b, b_port):
+    """Drive the connect flow as a user would, answering the port menus."""
+    answers = iter([a_port, b_port])
+    window.choose_port = lambda ports, where: next(answers)
+    window.set_connect_mode(True)
+    window._connect_clicked(window.scene.device_items[a], QPoint())
+    window._connect_clicked(window.scene.device_items[b], QPoint())
+
+
+def test_build_small_topology(window):
+    r = window.add_device("cisco.isr.1941", Point(x=0, y=0))
+    s = window.add_device("cisco.catalyst.2960-24tt", Point(x=0, y=200))
+    pcs = [window.add_device("generic.pc", Point(x=-100 + 100 * i, y=400)) for i in range(3)]
+    assert len(window.scene.device_items) == 5
+    assert window.scene.device_items[r].hostname == "Router0"
+    connect_by_clicks(window, r, "GigabitEthernet0/0", s, "GigabitEthernet0/1")
+    for i, pc in enumerate(pcs):
+        connect_by_clicks(window, pc, "FastEthernet0", s, f"FastEthernet0/{i + 1}")
+    links = window.service.project.links.values()
+    assert len(window.scene.link_items) == 4
+    assert {lk.cable for lk in links} == {CableType.COPPER_STRAIGHT}
+    assert "Bakır düz" in window.statusBar().currentMessage()
+    assert window.windowTitle().startswith("Adsız*")
+
+
+def test_education_mode_explains_the_cable(window):
+    r = window.add_device("cisco.isr.1941", Point())
+    pc = window.add_device("generic.pc", Point(x=100))
+    connect_by_clicks(window, r, "GigabitEthernet0/0", pc, "FastEthernet0")
+    assert "çapraz" in window.statusBar().currentMessage().lower()
+    assert "—" in window.statusBar().currentMessage()
+    window.change_mode(UserMode.PROFESSIONAL)
+    r2 = window.add_device("cisco.isr.1941", Point(x=200))
+    connect_by_clicks(window, r, "GigabitEthernet0/1", r2, "GigabitEthernet0/0")
+    assert "—" not in window.statusBar().currentMessage()
+
+
+def test_occupied_ports_are_not_offered(window):
+    s = window.add_device("cisco.catalyst.2960-24tt", Point())
+    pc1 = window.add_device("generic.pc", Point(x=100))
+    pc2 = window.add_device("generic.pc", Point(x=200))
+    connect_by_clicks(window, pc1, "FastEthernet0", s, "FastEthernet0/1")
+    offered = []
+
+    def remember(ports, where):
+        offered.append([p.name for p in ports])
+        return ports[0].name
+
+    window.choose_port = remember
+    window._connect_clicked(window.scene.device_items[pc2], QPoint())
+    window._connect_clicked(window.scene.device_items[s], QPoint())
+    assert "FastEthernet0/1" not in offered[1]
+    assert "Vlan1" not in offered[1]
+    # pc1 has no free port left: nothing is offered and nothing is connected
+    before = len(window.service.project.links)
+    window._connect_clicked(window.scene.device_items[pc1], QPoint())
+    assert len(window.service.project.links) == before
+    assert "boş port" in window.statusBar().currentMessage()
+
+
+def test_serial_link_marks_dce(window):
+    r1 = window.add_device("cisco.isr.1941", Point())
+    r2 = window.add_device("cisco.isr.1941", Point(x=200))
+    for r in (r1, r2):
+        assert window.run_command(InstallModule(r, "0/0", "HWIC-2T"))
+    connect_by_clicks(window, r1, "Serial0/0/0", r2, "Serial0/0/1")
+    link = next(iter(window.service.project.links.values()))
+    assert (link.cable, link.dce_end) == (CableType.SERIAL, "a")
+
+
+def test_move_delete_undo_redo(window):
+    r = window.add_device("cisco.isr.1941", Point())
+    s = window.add_device("cisco.catalyst.2960-24tt", Point(x=0, y=200))
+    connect_by_clicks(window, r, "GigabitEthernet0/0", s, "FastEthernet0/1")
+    window.scene.move_requested.emit({r: Point(x=300, y=40)})
+    assert window.scene.device_items[r].pos().x() == 300
+    link_item = next(iter(window.scene.link_items.values()))
+    assert link_item.line().p1().x() == 300
+    window.scene.device_items[s].setSelected(True)
+    window.delete_selection()
+    assert s not in window.scene.device_items and not window.scene.link_items
+    assert "Seçimi Sil" in window.act_undo.text()
+    window.undo()
+    assert s in window.scene.device_items and len(window.scene.link_items) == 1
+    window.redo()
+    assert s not in window.scene.device_items
+
+
+def test_properties_panel_edits_go_through_commands(window, warnings):
+    r = window.add_device("cisco.isr.1941", Point())
+    window.scene.device_items[r].setSelected(True)
+    panel = window.properties_panel
+    assert panel.stack.currentIndex() == 1
+    panel.table.selectRow(0)
+    panel.ip_edit.setText("192.168.1.1 255.255.255.0")
+    panel.up_check.setChecked(True)
+    panel.apply_button.click()
+    iface = window.service.project.devices[r].interfaces["GigabitEthernet0/0"]
+    assert (str(iface.ipv4), iface.admin_up) == ("192.168.1.1/24", True)
+    panel.ip_edit.setText("192.168.1.0/24")
+    panel.apply_button.click()
+    assert warnings and "Geçersiz IP" in warnings[-1]
+    panel.hostname_edit.setText("Şube Router")
+    panel.hostname_edit.editingFinished.emit()
+    assert "Sube-Router" in warnings[-1]
+    assert window.service.project.devices[r].hostname == "Router0"
+    panel.hostname_edit.setText("Edge1")
+    panel.hostname_edit.editingFinished.emit()
+    assert window.service.project.devices[r].hostname == "Edge1"
+    assert window.scene.device_items[r].hostname == "Edge1"
+
+
+def test_switchport_and_gateway_editing(window):
+    s = window.add_device("cisco.catalyst.2960-24tt", Point())
+    pc = window.add_device("generic.pc", Point(x=100))
+    window.scene.device_items[s].setSelected(True)
+    panel = window.properties_panel
+    panel.table.selectRow(0)
+    panel.mode_combo.setCurrentIndex(2)  # access
+    panel.vlan_spin.setValue(10)
+    panel.apply_button.click()
+    sp = window.service.project.devices[s].interfaces["FastEthernet0/1"].switchport
+    assert (sp.mode, sp.access_vlan) == ("access", 10)
+    window.scene.clearSelection()
+    window.scene.device_items[pc].setSelected(True)
+    panel.gateway_edit.setText("192.168.10.1")
+    panel.gateway_edit.editingFinished.emit()
+    assert str(window.service.project.devices[pc].config.default_gateway) == "192.168.10.1"
+
+
+def test_duplicate_hostname_shows_translated_error(window, warnings):
+    a = window.add_device("generic.pc", Point())
+    window.add_device("generic.pc", Point(x=100))
+    assert not window.run_command(RenameDevice(a, "pc1"))
+    assert "pc1" in warnings[-1] and "kullanılıyor" in warnings[-1]
+
+
+def test_save_and_open(window, tmp_path):
+    window.add_device("cisco.isr.2911", Point(x=40, y=40))
+    assert window._save(tmp_path / "lab")
+    assert window.windowTitle() == "lab.netrix — Netrix"
+    window.service.new_project()
+    window.scene.reset(window.service.project)
+    assert not window.scene.device_items
+    assert window.open_project(tmp_path / "lab.netrix")
+    assert len(window.scene.device_items) == 1
+
+
+def test_open_broken_file_shows_error(window, tmp_path, warnings):
+    bad = tmp_path / "bad.netrix"
+    bad.write_text("{}", encoding="utf-8")
+    assert not window.open_project(bad)
+    assert "açılamadı" in warnings[-1]
+
+
+def test_two_hundred_devices_render_fast(window):
+    """Acceptance (M3): panning a 200-device topology stays at 30+ frames per second."""
+    service = window.service
+    switches = []
+    for i in range(20):
+        cmd = AddDevice("cisco.catalyst.2960-24tt", Point(x=(i % 5) * 300, y=(i // 5) * 400))
+        service.execute(cmd)
+        switches.append(cmd.device_id)
+    for i in range(180):
+        cmd = AddDevice("generic.pc", Point(x=(i % 30) * 60 - 300, y=1800 + (i // 30) * 80))
+        service.execute(cmd)
+        service.execute(Connect(Endpoint(device_id=cmd.device_id, interface="FastEthernet0"),
+                                Endpoint(device_id=switches[i % 20],
+                                         interface=f"FastEthernet0/{i // 20 + 1}"),
+                                CableType.COPPER_STRAIGHT))
+    assert len(window.scene.device_items) == 200
+    window.view.resize(1280, 800)
+    window.view.set_zoom(0.4)
+    image = QImage(1280, 800, QImage.Format.Format_ARGB32_Premultiplied)
+    frames = 40
+    start = time.perf_counter()
+    for step in range(frames):
+        window.view.centerOn(step * 20, 900)
+        painter = QPainter(image)
+        window.view.render(painter, QRectF(image.rect()), window.view.viewport().rect())
+        painter.end()
+    fps = frames / (time.perf_counter() - start)
+    print(f"render fps with 200 devices: {fps:.0f}")
+    assert fps >= 30
+
+
+def test_unknown_device_id_in_clicks_is_ignored(window):
+    window.set_connect_mode(True)
+    fake = type("Item", (), {"device_id": uuid.uuid4()})()
+    window._connect_clicked(fake, QPoint())  # must not raise

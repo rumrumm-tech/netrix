@@ -1,12 +1,20 @@
-"""Main window: toolbar, menus, device library, workspace, properties and output panels."""
+"""Main window: toolbar, menus, device library, workspace, properties and output panels.
+
+The window holds no networking logic. It turns user gestures into commands, runs them through
+the ProjectService and shows the results.
+"""
 
 from __future__ import annotations
 
-from PySide6.QtCore import QEvent, Qt
+import uuid
+from pathlib import Path
+
+from PySide6.QtCore import QEvent, QPoint, Qt
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
     QDockWidget,
+    QFileDialog,
     QLabel,
     QMainWindow,
     QMenu,
@@ -17,17 +25,34 @@ from PySide6.QtWidgets import (
 )
 
 from netrix import APP_NAME, TAGLINE, __version__
+from netrix.app.commands import AddDevice, Command, CommandError, Connect, RemoveSelection
+from netrix.app.commands import MoveDevices as MoveDevicesCommand
+from netrix.app.project_service import ProjectService
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
+from netrix.core.analysis.cabling import (
+    CablingError,
+    compatible_free_ports,
+    free_ports,
+    recommend_cable,
+)
+from netrix.core.io.native import FILE_SUFFIX, ProjectFileError
 from netrix.core.library import DeviceRegistry
+from netrix.core.model import Device, Endpoint, Interface, Point
+from netrix.core.model.patch import ChangeSet
+from netrix.gui.bridge import ProjectBridge
+from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
 from netrix.gui.i18n import LanguageManager
+from netrix.gui.messages import cable_name, cable_reason, cabling_error, command_name, error_text
 from netrix.gui.panels.library import DeviceLibraryPanel
 from netrix.gui.panels.output import OutputPanel
 from netrix.gui.panels.properties import PropertiesPanel
 
+STATUS_TIMEOUT_MS = 8000
+
 
 class MainWindow(QMainWindow):
-    """Top-level window. Holds no networking logic; it only wires widgets and services."""
+    """Top-level window."""
 
     def __init__(
         self,
@@ -35,6 +60,8 @@ class MainWindow(QMainWindow):
         store: SettingsStore,
         languages: LanguageManager,
         registry: DeviceRegistry,
+        *,
+        service: ProjectService | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -42,15 +69,18 @@ class MainWindow(QMainWindow):
         self._store = store
         self._languages = languages
         self.registry = registry
+        self.service = service or ProjectService(registry)
+        self.bridge = ProjectBridge(self.service, self)
+        self._connect_source: tuple[uuid.UUID, str] | None = None
         self.setObjectName("mainWindow")
         self.resize(1400, 860)
 
-        self.scene = TopologyScene(self)
+        self.scene = TopologyScene(registry, self)
         self.view = TopologyView(self.scene, self)
         self.setCentralWidget(self.view)
 
         self.library_panel = DeviceLibraryPanel(registry, self)
-        self.properties_panel = PropertiesPanel(self)
+        self.properties_panel = PropertiesPanel(registry, self)
         self.output_panel = OutputPanel(self)
         self.library_dock = self._dock("libraryDock", self.library_panel,
                                        Qt.DockWidgetArea.LeftDockWidgetArea)
@@ -66,7 +96,8 @@ class MainWindow(QMainWindow):
         self.mode_label = QLabel(self)
         self.statusBar().addPermanentWidget(self.mode_label)
         self.statusBar().addPermanentWidget(self.zoom_label)
-        self.view.zoom_changed.connect(self._update_zoom_label)
+        self._wire()
+        self.scene.reset(self.service.project)
         self.retranslate()
 
     # --- construction ------------------------------------------------------------------
@@ -94,35 +125,31 @@ class MainWindow(QMainWindow):
     def _create_actions(self) -> None:
         sp = QStyle.StandardPixmap
         keys = QKeySequence.StandardKey
-        # Actions whose feature is not implemented yet stay disabled: the UI never claims
-        # to do something it cannot.
-        self.act_new = self._action(sp.SP_FileIcon, keys.New, enabled=False)
-        self.act_open = self._action(sp.SP_DialogOpenButton, keys.Open, enabled=False)
-        self.act_save = self._action(sp.SP_DialogSaveButton, keys.Save, enabled=False)
+        self.act_new = self._action(sp.SP_FileIcon, keys.New)
+        self.act_open = self._action(sp.SP_DialogOpenButton, keys.Open)
+        self.act_save = self._action(sp.SP_DialogSaveButton, keys.Save)
+        self.act_save_as = self._action(None, keys.SaveAs)
+        # Not implemented yet: disabled so the UI never claims a feature it lacks.
         self.act_import = self._action(sp.SP_ArrowDown, enabled=False)
         self.act_export = self._action(sp.SP_ArrowUp, enabled=False)
-        self.act_undo = self._action(sp.SP_ArrowBack, keys.Undo, enabled=False)
-        self.act_redo = self._action(sp.SP_ArrowForward, keys.Redo, enabled=False)
+        self.act_analyze = self._action(sp.SP_BrowserReload, "F5", enabled=False)
+        self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6", enabled=False)
+        self.act_undo = self._action(sp.SP_ArrowBack, keys.Undo)
+        self.act_redo = self._action(sp.SP_ArrowForward, keys.Redo)
+        self.act_delete = self._action(sp.SP_TrashIcon, keys.Delete)
+        self.act_connect = self._action(sp.SP_CommandLink, "C")
+        self.act_connect.setCheckable(True)
         self.act_zoom_in = self._action(None, keys.ZoomIn)
         self.act_zoom_out = self._action(None, keys.ZoomOut)
         self.act_zoom_reset = self._action(None, "Ctrl+0")
-        self.act_analyze = self._action(sp.SP_BrowserReload, "F5", enabled=False)
-        self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6", enabled=False)
         self.act_quit = self._action(None, keys.Quit)
         self.act_about = self._action(None)
-
-        self.act_zoom_in.triggered.connect(self.view.zoom_in)
-        self.act_zoom_out.triggered.connect(self.view.zoom_out)
-        self.act_zoom_reset.triggered.connect(self.view.reset_zoom)
-        self.act_quit.triggered.connect(self.close)
-        self.act_about.triggered.connect(self._show_about)
 
         self.language_group = QActionGroup(self)
         self.act_lang = {lang: self._checkable(self.language_group, lang == self.settings.language)
                          for lang in Language}
         for lang, action in self.act_lang.items():
             action.triggered.connect(lambda _=False, lang=lang: self.change_language(lang))
-
         self.mode_group = QActionGroup(self)
         self.act_mode = {mode: self._checkable(self.mode_group, mode == self.settings.mode)
                          for mode in UserMode}
@@ -139,13 +166,15 @@ class MainWindow(QMainWindow):
     def _create_menus(self) -> None:
         bar = self.menuBar()
         self.menu_file = bar.addMenu("")
-        self.menu_file.addActions([self.act_new, self.act_open, self.act_save])
+        self.menu_file.addActions([self.act_new, self.act_open, self.act_save, self.act_save_as])
         self.menu_file.addSeparator()
         self.menu_file.addActions([self.act_import, self.act_export])
         self.menu_file.addSeparator()
         self.menu_file.addAction(self.act_quit)
         self.menu_edit = bar.addMenu("")
         self.menu_edit.addActions([self.act_undo, self.act_redo])
+        self.menu_edit.addSeparator()
+        self.menu_edit.addActions([self.act_connect, self.act_delete])
         self.menu_view = bar.addMenu("")
         self.menu_view.addActions([self.act_zoom_in, self.act_zoom_out, self.act_zoom_reset])
         self.menu_view.addSeparator()
@@ -173,22 +202,265 @@ class MainWindow(QMainWindow):
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_undo, self.act_redo])
         self.toolbar.addSeparator()
+        self.toolbar.addActions([self.act_connect, self.act_delete])
+        self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_zoom_out, self.act_zoom_reset, self.act_zoom_in])
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_analyze, self.act_generate])
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self.toolbar)
 
-    # --- behaviour ---------------------------------------------------------------------
+    def _wire(self) -> None:
+        self.act_new.triggered.connect(self.new_project)
+        self.act_open.triggered.connect(self.open_project)
+        self.act_save.triggered.connect(self.save_project)
+        self.act_save_as.triggered.connect(self.save_project_as)
+        self.act_undo.triggered.connect(self.undo)
+        self.act_redo.triggered.connect(self.redo)
+        self.act_delete.triggered.connect(self.delete_selection)
+        self.act_connect.toggled.connect(self.set_connect_mode)
+        self.act_zoom_in.triggered.connect(self.view.zoom_in)
+        self.act_zoom_out.triggered.connect(self.view.zoom_out)
+        self.act_zoom_reset.triggered.connect(self.view.reset_zoom)
+        self.act_quit.triggered.connect(self.close)
+        self.act_about.triggered.connect(self._show_about)
+        self.view.zoom_changed.connect(self._update_zoom_label)
+        self.view.device_dropped.connect(self.add_device)
+        self.view.connect_clicked.connect(self._connect_clicked)
+        self.view.connect_cancelled.connect(self._cancel_connect)
+        self.library_panel.activated.connect(self._add_at_centre)
+        self.scene.move_requested.connect(
+            lambda moves: self.run_command(MoveDevicesCommand(moves)))
+        self.scene.selectionChanged.connect(self._selection_changed)
+        self.properties_panel.command_requested.connect(self.run_command)
+        self.properties_panel.input_error.connect(self._show_error)
+        self.bridge.changed.connect(self._project_changed)
+        self.bridge.history_changed.connect(self._update_history_state)
+
+    # --- commands ----------------------------------------------------------------------
+
+    def run_command(self, command: Command) -> bool:
+        """Execute ``command``; show a translated message if it is rejected."""
+        try:
+            self.service.execute(command)
+        except CommandError as exc:
+            self._show_error(error_text(exc))
+            return False
+        return True
+
+    def _show_error(self, text: str) -> None:
+        self.statusBar().showMessage(text, STATUS_TIMEOUT_MS)
+        QMessageBox.warning(self, APP_NAME, text)
+
+    def add_device(self, model_id: str, position: Point) -> uuid.UUID | None:
+        command = AddDevice(model_id, position)
+        return command.device_id if self.run_command(command) else None
+
+    def _add_at_centre(self, model_id: str) -> None:
+        centre = self.view.mapToScene(self.view.viewport().rect().center())
+        self.add_device(model_id, Point(x=snap(centre.x()), y=snap(centre.y())))
+
+    def delete_selection(self) -> None:
+        devices, links = self.scene.selected_ids()
+        if devices or links:
+            self.run_command(RemoveSelection(frozenset(devices), frozenset(links)))
+
+    def undo(self) -> None:
+        self.service.undo()
+
+    def redo(self) -> None:
+        self.service.redo()
+
+    def _project_changed(self, changes: ChangeSet) -> None:
+        self.scene.sync(self.service.project, changes)
+        self.properties_panel.project = self.service.project
+        self.properties_panel.refresh()
+
+    def _selection_changed(self) -> None:
+        devices, links = self.scene.selected_ids()
+        self.properties_panel.show_selection(self.service.project, devices, links)
+
+    def _update_history_state(self) -> None:
+        history = self.service.history
+        self.act_undo.setEnabled(history.can_undo)
+        self.act_redo.setEnabled(history.can_redo)
+        undo_text, redo_text = self.tr("&Undo"), self.tr("&Redo")
+        if history.can_undo:
+            undo_text += f": {command_name(history.undo_code)}"
+        if history.can_redo:
+            redo_text += f": {command_name(history.redo_code)}"
+        self.act_undo.setText(undo_text)
+        self.act_redo.setText(redo_text)
+        name = self.service.path.name if self.service.path else self.tr("Untitled")
+        star = "*" if self.service.is_modified else ""
+        self.setWindowTitle(f"{name}{star} — {APP_NAME}")
+
+    # --- connecting --------------------------------------------------------------------
+
+    def set_connect_mode(self, enabled: bool) -> None:
+        self.act_connect.setChecked(enabled)
+        self.view.set_connect_mode(enabled)
+        self._connect_source = None
+        if enabled:
+            self.statusBar().showMessage(self.tr("Connect: click the first device."))
+        else:
+            self.statusBar().clearMessage()
+
+    def _cancel_connect(self) -> None:
+        if self._connect_source is not None:
+            self._connect_source = None
+            self.view.end_rubber_band()
+            self.statusBar().showMessage(self.tr("Connect: click the first device."))
+        else:
+            self.set_connect_mode(False)
+
+    def choose_port(self, ports: list[Interface], where: QPoint) -> str | None:
+        """Ask the user for a port. Tests replace this method."""
+        menu = QMenu(self)
+        for port in ports:
+            action = menu.addAction(port.name)
+            action.setData(port.name)
+        chosen = menu.exec(where)
+        return str(chosen.data()) if chosen is not None else None
+
+    def _connect_clicked(self, item: DeviceItem, where: QPoint) -> None:
+        device = self.service.project.devices.get(item.device_id)
+        if device is None:
+            return
+        if self._connect_source is None:
+            self._choose_first_port(item, device, where)
+        elif self._connect_source[0] != device.id:
+            self._choose_second_port(device, where)
+
+    def _choose_first_port(self, item: DeviceItem, device: Device, where: QPoint) -> None:
+        ports = free_ports(self.service.project, device)
+        if not ports:
+            self.statusBar().showMessage(
+                self.tr("%1 has no free ports.").replace("%1", device.hostname),
+                STATUS_TIMEOUT_MS)
+            return
+        port = self.choose_port(ports, where)
+        if port is None:
+            return
+        self._connect_source = (device.id, port)
+        self.view.start_rubber_band(item.pos())
+        self.statusBar().showMessage(self.tr("Connect: click the second device."))
+
+    def _choose_second_port(self, device: Device, where: QPoint) -> None:
+        assert self._connect_source is not None
+        source_id, source_port = self._connect_source
+        project = self.service.project
+        source = project.devices[source_id]
+        ports = compatible_free_ports(project, self.registry, source,
+                                      source.interfaces[source_port], device)
+        if not ports:
+            self.statusBar().showMessage(
+                self.tr("%1 has no free port that fits %2.")
+                .replace("%1", device.hostname).replace("%2", source_port), STATUS_TIMEOUT_MS)
+            return
+        port = self.choose_port(ports, where)
+        if port is None:
+            return
+        self.connect_ports(source_id, source_port, device.id, port)
+        self._connect_source = None
+        self.view.end_rubber_band()
+
+    def connect_ports(self, a_id: uuid.UUID, a_port: str, b_id: uuid.UUID, b_port: str) -> bool:
+        """Connect two ports with the recommended cable and explain the choice."""
+        project = self.service.project
+        a, b = project.devices[a_id], project.devices[b_id]
+        try:
+            rec = recommend_cable(self.registry, a, a.interfaces[a_port], b, b.interfaces[b_port])
+        except CablingError as exc:
+            self._show_error(cabling_error(exc.code))
+            return False
+        command = Connect(Endpoint(device_id=a_id, interface=a_port),
+                          Endpoint(device_id=b_id, interface=b_port), rec.cable,
+                          dce_end="a" if rec.dce_on_first else None)
+        if not self.run_command(command):
+            return False
+        message = self.tr("Connected with: %1").replace("%1", cable_name(rec.cable))
+        if self.settings.mode is UserMode.EDUCATION:
+            message += " — " + cable_reason(rec.reason)
+        self.statusBar().showMessage(message, STATUS_TIMEOUT_MS * 2)
+        return True
+
+    # --- files -------------------------------------------------------------------------
+
+    def maybe_save(self) -> bool:
+        """Ask to save unsaved changes. Returns False if the user cancels."""
+        if not self.service.is_modified:
+            return True
+        buttons = (QMessageBox.StandardButton.Save | QMessageBox.StandardButton.Discard
+                   | QMessageBox.StandardButton.Cancel)
+        answer = QMessageBox.question(self, APP_NAME,
+                                      self.tr("The project has unsaved changes. Save them?"),
+                                      buttons)
+        if answer == QMessageBox.StandardButton.Save:
+            return self.save_project()
+        return answer == QMessageBox.StandardButton.Discard
+
+    def new_project(self) -> None:
+        if self.maybe_save():
+            self.service.new_project(self.tr("Untitled"))
+            self.scene.reset(self.service.project)
+            self._update_history_state()
+
+    def open_project(self, path: Path | None = None) -> bool:
+        if not self.maybe_save():
+            return False
+        if path is None:
+            name, _ = QFileDialog.getOpenFileName(
+                self, self.tr("Open Project"), "", self.tr("Netrix projects (*%1)")
+                .replace("%1", FILE_SUFFIX))
+            if not name:
+                return False
+            path = Path(name)
+        try:
+            self.service.open(path)
+        except ProjectFileError as exc:
+            QMessageBox.warning(self, APP_NAME, self.tr("The project could not be opened.")
+                                + "\n\n" + str(exc))
+            return False
+        self.scene.reset(self.service.project)
+        self.settings.add_recent(str(path))
+        self._store.save(self.settings)
+        self._update_history_state()
+        return True
+
+    def save_project(self) -> bool:
+        if self.service.path is None:
+            return self.save_project_as()
+        return self._save(None)
+
+    def save_project_as(self) -> bool:
+        name, _ = QFileDialog.getSaveFileName(
+            self, self.tr("Save Project"), self.service.project.name + FILE_SUFFIX,
+            self.tr("Netrix projects (*%1)").replace("%1", FILE_SUFFIX))
+        return bool(name) and self._save(Path(name))
+
+    def _save(self, path: Path | None) -> bool:
+        try:
+            saved = self.service.save(path)
+        except OSError as exc:
+            QMessageBox.warning(self, APP_NAME, self.tr("The project could not be saved.")
+                                + "\n\n" + str(exc))
+            return False
+        self.settings.add_recent(str(saved))
+        self._store.save(self.settings)
+        self.bridge.notify_saved()
+        self.statusBar().showMessage(self.tr("Saved: %1").replace("%1", str(saved)),
+                                     STATUS_TIMEOUT_MS)
+        return True
+
+    # --- settings ----------------------------------------------------------------------
 
     def change_language(self, language: Language) -> None:
-        """Switch the UI language at runtime and remember the choice."""
         self.settings.language = language
         self._languages.set_language(language)
         self.act_lang[language].setChecked(True)
         self._store.save(self.settings)
 
     def change_mode(self, mode: UserMode) -> None:
-        """Switch between Education and Professional presentation modes."""
         self.settings.mode = mode
         self.act_mode[mode].setChecked(True)
         self._store.save(self.settings)
@@ -214,18 +486,17 @@ class MainWindow(QMainWindow):
         )
 
     def retranslate(self) -> None:
-        """Set every visible string; called at start-up and on language change."""
-        self.setWindowTitle(f"{APP_NAME} — {TAGLINE}")
         self.library_dock.setWindowTitle(self.tr("Device Library"))
         self.properties_dock.setWindowTitle(self.tr("Properties"))
         self.output_dock.setWindowTitle(self.tr("Configuration and Analysis"))
         self.toolbar.setWindowTitle(self.tr("Main Toolbar"))
         texts = {
             self.act_new: self.tr("&New Project"), self.act_open: self.tr("&Open Project…"),
-            self.act_save: self.tr("&Save Project"), self.act_import: self.tr("&Import…"),
-            self.act_export: self.tr("&Export…"), self.act_undo: self.tr("&Undo"),
-            self.act_redo: self.tr("&Redo"), self.act_zoom_in: self.tr("Zoom &In"),
-            self.act_zoom_out: self.tr("Zoom &Out"), self.act_zoom_reset: self.tr("&Actual Size"),
+            self.act_save: self.tr("&Save Project"), self.act_save_as: self.tr("Save &As…"),
+            self.act_import: self.tr("&Import…"), self.act_export: self.tr("&Export…"),
+            self.act_delete: self.tr("&Delete"), self.act_connect: self.tr("&Connect Devices"),
+            self.act_zoom_in: self.tr("Zoom &In"), self.act_zoom_out: self.tr("Zoom &Out"),
+            self.act_zoom_reset: self.tr("&Actual Size"),
             self.act_analyze: self.tr("&Analyze Topology"),
             self.act_generate: self.tr("&Generate Configuration"),
             self.act_quit: self.tr("&Quit"), self.act_about: self.tr("&About Netrix"),
@@ -246,7 +517,8 @@ class MainWindow(QMainWindow):
         self.menu_help.setTitle(self.tr("&Help"))
         self._update_zoom_label()
         self._update_mode_label()
-        self.statusBar().showMessage(self.tr("Ready"))
+        self._update_history_state()
+        self.statusBar().showMessage(self.tr("Ready"), STATUS_TIMEOUT_MS)
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.LanguageChange:
@@ -254,12 +526,15 @@ class MainWindow(QMainWindow):
         super().changeEvent(event)
 
     def closeEvent(self, event: QCloseEvent) -> None:
+        if not self.maybe_save():
+            event.ignore()
+            return
         self._store.save(self.settings)
+        self.bridge.detach()
         super().closeEvent(event)
 
 
 def active_window() -> MainWindow | None:
-    """Return the running main window, if any (used by tests and dialogs)."""
     for widget in QApplication.topLevelWidgets():
         if isinstance(widget, MainWindow):
             return widget

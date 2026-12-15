@@ -11,7 +11,7 @@ import uuid
 from abc import ABC, abstractmethod
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
-from ipaddress import IPv4Interface
+from ipaddress import IPv4Address, IPv4Interface
 from typing import Any
 
 from pydantic import TypeAdapter, ValidationError
@@ -161,6 +161,24 @@ class RemoveDevices(Command):
             if link.a.device_id in self.device_ids or link.b.device_id in self.device_ids
         }
         return Patch(devices=dict.fromkeys(self.device_ids), links=links)
+
+
+@dataclass(frozen=True)
+class RemoveSelection(Command):
+    """Delete key: remove the selected devices (with their links) and selected links."""
+
+    device_ids: frozenset[uuid.UUID] = frozenset()
+    link_ids: frozenset[uuid.UUID] = frozenset()
+    code = "remove_selection"
+
+    def plan(self, ctx: Context) -> Patch:
+        devices = RemoveDevices(self.device_ids).plan(ctx)
+        links = dict(devices.links)
+        for link_id in self.link_ids:
+            if link_id not in ctx.project.links:
+                raise CommandError("unknown_link", link=str(link_id))
+            links[link_id] = None
+        return Patch(devices=devices.devices, links=links)
 
 
 @dataclass(frozen=True)
@@ -324,6 +342,22 @@ class SetSwitchport(Command):
                                interface=self.interface)
         return Patch(devices={device.id: _updated_interface(
             device, self.interface, switchport=self.switchport.model_dump())})
+
+
+@dataclass(frozen=True)
+class SetDefaultGateway(Command):
+    """Default gateway of a host, or ``ip default-gateway`` of a layer-2 switch."""
+
+    device_id: uuid.UUID
+    gateway: IPv4Address | None
+    code = "set_gateway"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        if device.config.kind not in {"host", "switch"}:
+            raise CommandError("no_gateway", device=device.hostname)
+        config = device.config.model_copy(update={"default_gateway": self.gateway})
+        return Patch(devices={device.id: _updated_device(device, config=config.model_dump())})
 
 
 # --- VLANs and project -------------------------------------------------------------------

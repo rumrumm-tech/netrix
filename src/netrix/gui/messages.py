@@ -1,0 +1,128 @@
+"""Translated texts for command names, error codes, cables and cable reasons."""
+
+from __future__ import annotations
+
+from typing import Any
+
+from PySide6.QtCore import QCoreApplication
+
+from netrix.app.commands import CommandError
+from netrix.core.analysis.cabling import Reason
+from netrix.core.model import CableType
+
+
+def command_name(code: str | None) -> str:
+    names = {
+        "add_device": QCoreApplication.translate("Messages", "Add Device"),
+        "remove_devices": QCoreApplication.translate("Messages", "Delete Devices"),
+        "remove_selection": QCoreApplication.translate("Messages", "Delete Selection"),
+        "move_devices": QCoreApplication.translate("Messages", "Move Devices"),
+        "rename_device": QCoreApplication.translate("Messages", "Rename Device"),
+        "install_module": QCoreApplication.translate("Messages", "Install Module"),
+        "remove_module": QCoreApplication.translate("Messages", "Remove Module"),
+        "connect": QCoreApplication.translate("Messages", "Connect"),
+        "disconnect": QCoreApplication.translate("Messages", "Disconnect"),
+        "set_ipv4": QCoreApplication.translate("Messages", "Set IP Address"),
+        "set_interface_state": QCoreApplication.translate("Messages", "Change Interface State"),
+        "set_description": QCoreApplication.translate("Messages", "Change Description"),
+        "set_switchport": QCoreApplication.translate("Messages", "Change Switchport"),
+        "set_gateway": QCoreApplication.translate("Messages", "Set Default Gateway"),
+        "set_vlan": QCoreApplication.translate("Messages", "Set VLAN"),
+        "remove_vlan": QCoreApplication.translate("Messages", "Delete VLAN"),
+        "rename_project": QCoreApplication.translate("Messages", "Rename Project"),
+    }
+    return names.get(code or "", code or "")
+
+
+def error_text(error: CommandError) -> str:
+    p: dict[str, Any] = error.params
+    texts = {
+        "hostname_taken": QCoreApplication.translate(
+            "Messages", "The hostname “%1” is already used by another device."
+        ),
+        "unknown_device": QCoreApplication.translate("Messages", "The device no longer exists."),
+        "unknown_interface": QCoreApplication.translate("Messages", "%1 has no interface %2."),
+        "unknown_link": QCoreApplication.translate("Messages", "The connection no longer exists."),
+        "unknown_model": QCoreApplication.translate(
+            "Messages", "The device model %1 is not in the library."
+        ),
+        "unknown_vlan": QCoreApplication.translate("Messages", "VLAN %1 does not exist."),
+        "interface_in_use": QCoreApplication.translate("Messages", "%1 %2 is already connected."),
+        "not_connectable": QCoreApplication.translate("Messages", "%1 %2 is not a physical port."),
+        "same_interface": QCoreApplication.translate(
+            "Messages", "A port cannot be connected to itself."
+        ),
+        "not_switchport": QCoreApplication.translate("Messages", "%1 %2 is not a switch port."),
+        "no_gateway": QCoreApplication.translate("Messages", "%1 has no default gateway setting."),
+        "module_error": QCoreApplication.translate("Messages", "The module cannot be changed: %1"),
+        "invalid_value": QCoreApplication.translate("Messages", "Invalid value for %1: %2"),
+        "integrity": QCoreApplication.translate(
+            "Messages", "The change would break the topology: %1"
+        ),
+    }
+    args = {
+        "hostname_taken": [p.get("hostname")],
+        "unknown_interface": [p.get("device"), p.get("interface")],
+        "unknown_model": [p.get("model")],
+        "unknown_vlan": [p.get("vlan")],
+        "interface_in_use": [p.get("device"), p.get("interface")],
+        "not_connectable": [p.get("device"), p.get("interface")],
+        "not_switchport": [p.get("device"), p.get("interface")],
+        "no_gateway": [p.get("device")],
+        "module_error": [p.get("reason")],
+        "invalid_value": [p.get("field"), p.get("reason")],
+        "integrity": [p.get("reason")],
+    }
+    text = texts.get(
+        error.code,
+        QCoreApplication.translate("Messages", "The change could not be made (%1).").replace(
+            "%1", error.code
+        ),
+    )
+    for index, value in enumerate(args.get(error.code, []), start=1):
+        text = text.replace(f"%{index}", str(value))
+    return text
+
+
+def cable_name(cable: CableType) -> str:
+    return {
+        CableType.COPPER_STRAIGHT: QCoreApplication.translate(
+            "Messages", "Copper straight-through"
+        ),
+        CableType.COPPER_CROSSOVER: QCoreApplication.translate("Messages", "Copper cross-over"),
+        CableType.SERIAL: QCoreApplication.translate("Messages", "Serial DCE/DTE"),
+        CableType.FIBER: QCoreApplication.translate("Messages", "Fiber"),
+        CableType.CONSOLE: QCoreApplication.translate("Messages", "Console"),
+        CableType.WIRELESS: QCoreApplication.translate("Messages", "Wireless"),
+    }[cable]
+
+
+def cable_reason(reason: Reason) -> str:
+    """Education-mode explanation of a cable choice."""
+    return {
+        Reason.SERIAL: QCoreApplication.translate(
+            "Messages",
+            "Serial ports are connected with a serial cable; the first end you "
+            "chose is the DCE and provides the clock rate.",
+        ),
+        Reason.FIBER: QCoreApplication.translate("Messages", "Fiber ports need a fiber cable."),
+        Reason.LIKE_DEVICES: QCoreApplication.translate(
+            "Messages",
+            "Both ends are the same kind of port (e.g. router–PC or "
+            "switch–switch), so the transmit and receive pairs must cross.",
+        ),
+        Reason.UNLIKE_DEVICES: QCoreApplication.translate(
+            "Messages", "A switch connects to a router or end device with a straight-through cable."
+        ),
+    }[reason]
+
+
+def cabling_error(code: str) -> str:
+    return {
+        "not_cable_port": QCoreApplication.translate(
+            "Messages", "This port does not take a cable."
+        ),
+        "medium_mismatch": QCoreApplication.translate(
+            "Messages", "These ports use different media and cannot be connected."
+        ),
+    }.get(code, code)

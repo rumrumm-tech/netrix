@@ -1,5 +1,5 @@
 import uuid
-from ipaddress import IPv4Interface
+from ipaddress import IPv4Address, IPv4Interface
 
 import pytest
 
@@ -12,9 +12,11 @@ from netrix.app.commands import (
     MoveDevices,
     RemoveDevices,
     RemoveModule,
+    RemoveSelection,
     RemoveVlan,
     RenameDevice,
     RenameProject,
+    SetDefaultGateway,
     SetInterfaceDescription,
     SetInterfaceIPv4,
     SetInterfaceState,
@@ -181,3 +183,24 @@ def test_move_rename_vlan_and_project(service):
         service.execute(RenameProject(""))
     with pytest.raises(CommandError):
         service.execute(Disconnect(uuid.uuid4()))
+
+
+def test_remove_selection_and_gateway(service):
+    r = add(service, "cisco.isr.1941", "R1")
+    s = add(service, "cisco.catalyst.2960-24tt", "S1")
+    pc = add(service, "generic.pc", "PC1")
+    c1 = Connect(Endpoint(device_id=r, interface="GigabitEthernet0/0"),
+                 Endpoint(device_id=s, interface="GigabitEthernet0/1"), CableType.COPPER_STRAIGHT)
+    c2 = Connect(Endpoint(device_id=pc, interface="FastEthernet0"),
+                 Endpoint(device_id=s, interface="FastEthernet0/1"), CableType.COPPER_STRAIGHT)
+    service.execute(c1)
+    service.execute(c2)
+    service.execute(SetDefaultGateway(pc, IPv4Address("192.168.1.1")))
+    assert str(service.project.devices[pc].config.default_gateway) == "192.168.1.1"
+    with pytest.raises(CommandError) as info:
+        service.execute(SetDefaultGateway(r, IPv4Address("192.168.1.1")))
+    assert info.value.code == "no_gateway"
+    service.execute(RemoveSelection(frozenset({pc}), frozenset({c1.link_id})))
+    assert pc not in service.project.devices and service.project.links == {}
+    service.undo()
+    assert len(service.project.links) == 2
