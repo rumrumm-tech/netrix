@@ -96,6 +96,7 @@ _PORT_LABEL = re.compile(r"^(fa|gi|se|eth?|te|f|g)\d+(/\d+)+$", re.IGNORECASE)
 
 
 _PORT_PREFIX = re.compile(r"^[/|]*(fa|gi|se|f|g)[0-9oO/]*(?=[A-Z])", re.IGNORECASE)
+_PORT_SUFFIX = re.compile(r"(?<=[0-9OoIl])[/|]?(fa|gi|se)[0-9oO/]*$", re.IGNORECASE)
 _DIGIT_SLIPS = str.maketrans("OoIl", "0011")
 
 
@@ -103,6 +104,7 @@ def _clean(text: str) -> str:
     """Undo common OCR slips around names: a port label glued in front ("Fa0Switch0") and
     letters read for digits at the end ("Routero", "PCO")."""
     text = _PORT_PREFIX.sub("", text.strip().strip(".,;:|'\"/"))
+    text = _PORT_SUFFIX.sub("", text)
     match = re.match(r"^(.*?[A-Za-z])([0-9OoIl]+)$", text)
     if match:
         fixed = match.group(1) + match.group(2).translate(_DIGIT_SLIPS)

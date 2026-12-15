@@ -71,3 +71,8 @@ def test_add_recognized_topology_picks_ports_and_marks_review():
     assert len(project.links) == 3
     service.undo()
     assert len(project.devices) == 1 and not project.links
+
+
+def test_port_label_glued_after_a_name():
+    texts = [box("Switch1Fa0/1", 100, 100), box("Router0/Gi0/0", 300, 100)]
+    assert {d.hostname for d in classify(texts)} == {"Switch1", "Router0"}

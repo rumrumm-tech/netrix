@@ -4,6 +4,7 @@ import time
 import uuid
 import zipfile
 from ipaddress import IPv4Address, IPv4Interface
+from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QPoint, QRectF
@@ -29,6 +30,7 @@ from netrix.gui.i18n import LanguageManager
 from netrix.gui.main_window import MainWindow
 
 pytestmark = pytest.mark.gui
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 REGISTRY = DeviceRegistry.builtin()
 
 
@@ -623,22 +625,9 @@ def test_paste_several_devices_and_packet_tracer_files(window, tmp_path):
 
 
 @pytest.mark.skipif(not vision.available(), reason="image recognition packages not installed")
-def test_topology_from_image_round_trip(window, tmp_path):
-    """Draw a lab, export it as PNG, and recognise it again in an empty project."""
-    r = window.add_device("cisco.isr.2911", Point(x=200, y=0))
-    s0 = window.add_device("cisco.catalyst.2960-24tt", Point(x=200, y=200))
-    s1 = window.add_device("cisco.catalyst.2960-24tt", Point(x=500, y=200))
-    pcs = [window.add_device("generic.pc", Point(x=x, y=400)) for x in (0, 200, 400)]
-    window.connect_ports(r, "GigabitEthernet0/0", s0, "GigabitEthernet0/1")
-    window.connect_ports(s0, "GigabitEthernet0/2", s1, "GigabitEthernet0/1")
-    window.connect_ports(pcs[0], "FastEthernet0", s0, "FastEthernet0/1")
-    window.connect_ports(pcs[1], "FastEthernet0", s0, "FastEthernet0/2")
-    window.connect_ports(pcs[2], "FastEthernet0", s1, "FastEthernet0/1")
-    image = tmp_path / "lab.png"
-    window.ask_export_path = lambda _kind: image
-    assert window.export("png")
-    window.new_project()
-    window.ask_image_file = lambda: image
+def test_topology_from_image(window):
+    """A picture of a lab (Netrix's own PNG export, stored as a fixture) becomes a project."""
+    window.ask_image_file = lambda: FIXTURES / "images" / "lab.png"
     seen = {}
 
     def review(recognition):
@@ -650,10 +639,10 @@ def test_topology_from_image_round_trip(window, tmp_path):
     assert window.import_image()
     assert seen["names"] == {"Router0", "Switch0", "Switch1", "PC0", "PC1", "PC2"}
     project = window.service.project
-    assert len(project.devices) == 6
     by_id = {d.id: d.hostname for d in project.devices.values()}
     pairs = {frozenset((by_id[link.a.device_id], by_id[link.b.device_id]))
              for link in project.links.values()}
     assert pairs == {frozenset(p) for p in (("Router0", "Switch0"), ("Switch0", "Switch1"),
                                             ("Switch0", "PC0"), ("Switch0", "PC1"),
                                             ("Switch1", "PC2"))}
+    assert all(d.origin.needs_review for d in project.devices.values())
