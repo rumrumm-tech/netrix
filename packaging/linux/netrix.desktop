@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Netrix
+GenericName=Network Topology Designer
+GenericName[tr]=Ağ Topolojisi Tasarımcısı
+Comment=Design networks, check them and generate Cisco IOS configuration
+Comment[tr]=Ağ tasarlayın, kontrol edin ve Cisco IOS yapılandırması üretin
+Exec=netrix %F
+Icon=netrix
+Terminal=false
+Categories=Network;Education;Engineering;
+MimeType=application/x-netrix;
+Keywords=network;topology;cisco;vlan;ip;ağ;
+StartupWMClass=netrix

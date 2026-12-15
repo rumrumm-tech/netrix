@@ -1,0 +1,81 @@
+name: Release
+
+# Push a tag like v0.1.0 to build and publish a GitHub release with:
+#   Netrix-<v>-setup.exe (Windows installer), Netrix-<v>-windows-x64.zip,
+#   netrix_<v>_amd64.deb (Debian/Ubuntu) and Netrix-<v>-linux-x64.zip.
+# Run it by hand (workflow_dispatch) to build the files without publishing.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-22.04, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Qt system libraries
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - run: python -m pip install -e ".[dev]"
+      - name: Tag matches the project version
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          have="$(python -c 'from importlib.metadata import version; print(version("netrix"))')"
+          test "$want" = "$have" || { echo "tag $want != pyproject $have"; exit 1; }
+      - run: pytest -q
+      - run: python tools/build.py
+      - name: Inno Setup
+        if: runner.os == 'Windows'
+        run: choco install innosetup --no-progress -y
+      - name: Windows installer and zip
+        if: runner.os == 'Windows'
+        run: python tools/package.py setup zip
+      - name: Debian package and zip
+        if: runner.os == 'Linux'
+        run: python tools/package.py deb zip
+      - name: Check the .deb installs and starts
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y ./dist/release/netrix_*_amd64.deb
+          timeout 10 netrix || test $? -eq 124
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ runner.os }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Checksums
+        run: cd files && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then args=(--notes-file "$notes"); else args=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" files/* --title "Netrix ${GITHUB_REF_NAME#v}" "${args[@]}"

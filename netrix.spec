@@ -36,6 +36,7 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon=['/home/user/netrix/src/netrix/data/icons/netrix.ico'],
 )
 coll = COLLECT(
     exe,

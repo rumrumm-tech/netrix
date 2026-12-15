@@ -5,12 +5,14 @@ from __future__ import annotations
 import logging
 import sys
 from collections.abc import Sequence
+from pathlib import Path
 
 from PySide6.QtWidgets import QApplication
 
 from netrix import APP_ID, APP_NAME, __version__
 from netrix.app.logging_setup import configure_logging
 from netrix.app.settings import SettingsStore
+from netrix.core.io.native import FILE_SUFFIX
 from netrix.core.library import DeviceRegistry
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.icons import app_icon
@@ -37,5 +39,8 @@ def run(argv: Sequence[str]) -> int:
 
     window = MainWindow(settings, store, languages, DeviceRegistry.builtin())
     window.show()
+    project_files = [a for a in app.arguments()[1:] if a.lower().endswith(FILE_SUFFIX)]
+    if project_files:  # "Open with" from the file manager, or `netrix lab.netrix`
+        window.open_project(Path(project_files[0]))
     log.info("started", extra={"version": __version__, "platform": sys.platform})
     return app.exec()
