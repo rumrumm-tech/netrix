@@ -59,10 +59,10 @@ def test_zoom_is_clamped(window):
 
 
 def test_unimplemented_features_are_disabled(window):
-    for action in (window.act_import, window.act_export):
+    for action in (window.act_import,):
         assert not action.isEnabled()
     for action in (window.act_new, window.act_open, window.act_save, window.act_connect,
-                   window.act_analyze, window.act_generate):
+                   window.act_analyze, window.act_generate, window.act_export):
         assert action.isEnabled()
 
 

@@ -6,10 +6,38 @@ Netrix, ağ topolojisi tasarlama, analiz etme ve Cisco IOS yapılandırması ür
 bir masaüstü uygulamasıdır (Windows ve Linux). Netrix is an open-source desktop application for
 designing and analysing network topologies and generating Cisco IOS configurations.
 
-> **Durum / Status:** geliştirme aşamasında (M0, altyapı). Henüz kullanıma hazır değildir.
-> Pre-alpha; not ready for use.
+> **Durum / Status:** v0.1 (ilk önizleme sürümü). Tasarım, doğrulama, CLI üretimi, VLAN,
+> yönlendirme benzetimi ve dışa aktarma çalışıyor; içe aktarma özellikleri henüz yok.
+> v0.1 preview: design, validation, CLI generation, VLANs, routing simulation and export work;
+> import features are not available yet.
 
-## Windows'ta deneme / Try it on Windows
+## İndirme / Download
+
+[**Releases**](https://github.com/rumrumm-tech/netrix/releases) sayfasından:
+
+- **Windows:** `Netrix-<sürüm>-setup.exe` (kurulum) ya da `Netrix-<sürüm>-windows-x64.zip`
+  (kurulumsuz, zip'i açıp `netrix.exe`'yi çalıştırın).
+- **Linux (Debian/Ubuntu):** `netrix_<sürüm>_amd64.deb` → `sudo apt install ./netrix_*.deb`
+- **Linux (diğer):** `Netrix-<sürüm>-linux-x64.zip` → açıp `netrix` dosyasını çalıştırın.
+
+`SHA256SUMS` dosyası ile indirdiğiniz dosyayı doğrulayabilirsiniz. The Releases page has a
+Windows installer, a portable Windows zip, a Debian package and a Linux zip.
+
+## Özellikler / Features
+
+- Sürükle-bırak topoloji tasarımı, otomatik kablo seçimi (düz/çapraz/seri DCE-DTE)
+- Gerçek zamanlı doğrulama: IP çakışması, alt ağ hataları, ağ geçidi, VLAN/trunk, OSPF sorunları
+- Cisco IOS 15 CLI üretimi (Eğitim modunda Türkçe açıklamalı)
+- VLAN, trunk, router-on-a-stick, Katman 3 switch (SVI), statik rota ve OSPF
+- Yönlendirme tablosu (F7), ping benzetimi ve erişim matrisi
+- Dışa aktarma: PNG/SVG topoloji görüntüsü, yapılandırma paketi (ZIP), HTML/PDF rapor,
+  CSV adres tablosu
+- Türkçe ve İngilizce arayüz
+
+Netrix ürettiği komutları hiçbir cihaza göndermez; yapılandırmaları kendiniz inceleyip
+uygularsınız. Netrix never sends commands to devices.
+
+## Geliştirme sürümü / Development builds
 
 Her gönderimden sonra GitHub Actions bir Windows sürümü üretir: **Actions** sekmesinde son
 **CI** çalışmasını açın, **Artifacts** bölümünden `Netrix-Windows` dosyasını indirin, zip'i

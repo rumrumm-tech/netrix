@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="{{ r.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ r.title }}</title>
+<style>
+  body { font-family: "Segoe UI", "Noto Sans", Arial, sans-serif; color:#14241a; margin:32px;
+         line-height:1.45; font-size:14px; }
+  header { border-bottom:3px solid #14a352; padding-bottom:12px; margin-bottom:20px; }
+  h1 { margin:0; font-size:26px; } .sub { color:#5d7567; margin-top:4px; }
+  h2 { color:#0f6b38; border-bottom:1px solid #d6e5dc; padding-bottom:4px; margin-top:32px;
+       page-break-after:avoid; }
+  h3 { margin:18px 0 6px; font-size:15px; }
+  table { border-collapse:collapse; width:100%; margin:8px 0; font-size:12.5px; }
+  th, td { border:1px solid #d6e5dc; padding:4px 7px; text-align:left; vertical-align:top; }
+  th { background:#eef6f1; } tr:nth-child(even) td { background:#f8fbf9; }
+  table.summary { width:auto; border-collapse:separate; }
+  table.summary td { border:1px solid #d6e5dc; border-radius:8px; padding:8px 14px; min-width:110px; background:#ffffff; }
+  .card b { font-size:20px; color:#0f6b38; }
+  .error { color:#c62828; font-weight:600; } .warning { color:#b26a00; font-weight:600; }
+  .info { color:#5d7567; }
+  pre { background:#f3f7f4; border:1px solid #d6e5dc; padding:10px; font-size:12px;
+        white-space:pre-wrap; page-break-inside:avoid; }
+  img.topology { max-width:100%; border:1px solid #d6e5dc; background:#070d0a; }
+  footer { margin-top:40px; color:#5d7567; font-size:12px; }
+  @media print { body { margin:12mm; } h2 { page-break-before:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ r.title }}</h1>
+  <div class="sub">{{ r.subtitle }}</div>
+</header>
+
+<table class="summary" cellspacing="6" cellpadding="8"><tr>
+{% for label, value in r.summary %}
+  <td class="card"><b>{{ value }}</b><br>{{ label }}</td>
+{% endfor %}
+</tr></table>
+
+{% if r.image_src %}
+<h2>{{ L.topology }}</h2>
+<img class="topology" alt="{{ L.topology }}" src="{{ r.image_src }}"{% if r.image_width %} width="{{ r.image_width }}"{% endif %}>
+{% endif %}
+
+<h2>{{ L.findings }}</h2>
+{% if r.findings %}
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+  <tr><th>{{ L.severity }}</th><th>{{ L.device }}</th><th>{{ L.interface }}</th>
+      <th>{{ L.problem }}</th><th>{{ L.suggestion }}</th></tr>
+{% for f in r.findings %}
+  <tr><td class="{{ f.severity }}">{{ f.severity_label }}</td><td>{{ f.device }}</td>
+      <td>{{ f.interface }}</td><td>{{ f.problem }}</td><td>{{ f.suggestion }}</td></tr>
+{% endfor %}
+</table>
+{% else %}
+<p>{{ L.no_findings }}</p>
+{% endif %}
+
+<h2>{{ L.devices }}</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+  <tr><th>{{ L.hostname }}</th><th>{{ L.model }}</th><th>{{ L.software }}</th>
+      <th>{{ L.interfaces }}</th><th>{{ L.links }}</th></tr>
+{% for d in r.devices %}
+  <tr><td>{{ d.hostname }}</td><td>{{ d.model }}</td><td>{{ d.software }}</td>
+      <td>{{ d.interfaces }}</td><td>{{ d.links }}</td></tr>
+{% endfor %}
+</table>
+
+<h2>{{ L.addressing }}</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+  <tr><th>{{ L.device }}</th><th>{{ L.interface }}</th><th>{{ L.address }}</th>
+      <th>{{ L.mask }}</th><th>{{ L.vlan }}</th><th>{{ L.state }}</th>
+      <th>{{ L.connected_to }}</th><th>{{ L.description }}</th></tr>
+{% for a in r.addresses %}
+  <tr><td>{{ a.hostname }}</td><td>{{ a.interface }}</td><td>{{ a.address }}{{ a.prefix }}</td>
+      <td>{{ a.mask }}</td><td>{{ a.vlan }}</td><td>{{ a.state }}</td><td>{{ a.connected_to }}</td>
+      <td>{{ a.description }}</td></tr>
+{% endfor %}
+</table>
+
+{% if r.vlans %}
+<h2>{{ L.vlans }}</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+  <tr><th>ID</th><th>{{ L.name }}</th></tr>
+{% for vlan_id, name in r.vlans %}
+  <tr><td>{{ vlan_id }}</td><td>{{ name }}</td></tr>
+{% endfor %}
+</table>
+{% endif %}
+
+<h2>{{ L.cabling }}</h2>
+<table border="1" cellspacing="0" cellpadding="4" width="100%">
+  <tr><th>{{ L.end_a }}</th><th>{{ L.end_b }}</th><th>{{ L.cable }}</th></tr>
+{% for link in r.links %}
+  <tr><td>{{ link.a }}</td><td>{{ link.b }}</td>
+      <td>{{ r.cable_names.get(link.cable, link.cable) }}</td></tr>
+{% endfor %}
+</table>
+
+{% if r.routing %}
+<h2>{{ L.routing }}</h2>
+{% for block in r.routing %}
+<h3>{{ block.title }}</h3>
+<pre>{{ block.text }}</pre>
+{% endfor %}
+{% endif %}
+
+{% if r.configs %}
+<h2>{{ L.configs }}</h2>
+{% for block in r.configs %}
+<h3>{{ block.title }}</h3>
+<pre>{{ block.text }}</pre>
+{% endfor %}
+{% endif %}
+
+<footer>{{ L.footer }}</footer>
+</body>
+</html>

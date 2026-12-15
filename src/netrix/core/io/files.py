@@ -25,6 +25,7 @@ def atomic_write_text(path: Path, text: str, *, backup: bool = False) -> None:
             handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
+        Path(tmp).chmod(default_file_mode())
         if backup and path.exists():
             Path(path).replace(path.with_name(path.name + ".bak"))
         Path(tmp).replace(path)
@@ -45,3 +46,10 @@ def read_text_limited(path: Path, max_bytes: int) -> str:
 
 class FileTooLargeError(ValueError):
     """Raised when an input file exceeds the configured size limit."""
+
+
+def default_file_mode() -> int:
+    """The mode a normally created file gets (mkstemp would make it private, 0600)."""
+    mask = os.umask(0)
+    os.umask(mask)
+    return 0o666 & ~mask

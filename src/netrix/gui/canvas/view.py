@@ -60,6 +60,7 @@ class TopologyScene(QGraphicsScene):
         self.link_items: dict[uuid.UUID, LinkItem] = {}
         self._links_by_device: dict[uuid.UUID, set[uuid.UUID]] = {}
         self._project: Project | None = None
+        self.draw_grid = True  # switched off while exporting an image
 
     # --- model sync -----------------------------------------------------------------------
 
@@ -167,6 +168,8 @@ class TopologyScene(QGraphicsScene):
 
     def drawBackground(self, painter: QPainter, rect: QRectF | QRect) -> None:
         super().drawBackground(painter, rect)
+        if not self.draw_grid:
+            return
         rect = QRectF(rect)
         left = math.floor(rect.left() / GRID_STEP) * GRID_STEP
         top = math.floor(rect.top() / GRID_STEP) * GRID_STEP

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QStyle,
     QToolBar,
+    QToolButton,
     QWidget,
 )
 
@@ -45,6 +46,7 @@ from netrix.core.library import DeviceRegistry
 from netrix.core.model import Device, Endpoint, Interface, Point
 from netrix.core.model.patch import ChangeSet
 from netrix.core.validation import Finding, Severity, summarize, validate
+from netrix.gui import export
 from netrix.gui.analysis_text import matrix_text, ping_text, routing_table_text
 from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
@@ -162,7 +164,13 @@ class MainWindow(QMainWindow):
         self.act_save_as = self._action(None, keys.SaveAs)
         # Not implemented yet: disabled so the UI never claims a feature it lacks.
         self.act_import = self._action(sp.SP_ArrowDown, enabled=False)
-        self.act_export = self._action(sp.SP_ArrowUp, enabled=False)
+        self.act_export = self._action(sp.SP_ArrowUp)
+        self.act_export_png = self._action(None, "Ctrl+E")
+        self.act_export_svg = self._action(None)
+        self.act_export_configs = self._action(None, "Ctrl+Shift+E")
+        self.act_export_html = self._action(None)
+        self.act_export_pdf = self._action(None)
+        self.act_export_csv = self._action(None)
         self.act_analyze = self._action(sp.SP_BrowserReload, "F5")
         self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6")
         self.act_route_table = self._action(None, "F7")
@@ -203,6 +211,14 @@ class MainWindow(QMainWindow):
         self.menu_file = bar.addMenu("")
         self.menu_file.addActions([self.act_new, self.act_open, self.act_save, self.act_save_as])
         self.menu_file.addSeparator()
+        self.menu_export = QMenu(self)
+        self.menu_export.addActions([self.act_export_png, self.act_export_svg])
+        self.menu_export.addSeparator()
+        self.menu_export.addAction(self.act_export_configs)
+        self.menu_export.addSeparator()
+        self.menu_export.addActions([self.act_export_html, self.act_export_pdf,
+                                     self.act_export_csv])
+        self.act_export.setMenu(self.menu_export)
         self.menu_file.addActions([self.act_import, self.act_export])
         self.menu_file.addSeparator()
         self.menu_file.addAction(self.act_quit)
@@ -237,6 +253,9 @@ class MainWindow(QMainWindow):
         self.toolbar.addActions([self.act_new, self.act_open, self.act_save])
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_import, self.act_export])
+        export_button = self.toolbar.widgetForAction(self.act_export)
+        if isinstance(export_button, QToolButton):
+            export_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_undo, self.act_redo])
         self.toolbar.addSeparator()
@@ -280,6 +299,10 @@ class MainWindow(QMainWindow):
         self.act_matrix.triggered.connect(self.reachability_matrix)
         self.properties_panel.routing_requested.connect(self.open_routing_dialog)
         self.output_panel.finding_activated.connect(self.focus_device)
+        for action, kind in ((self.act_export_png, "png"), (self.act_export_svg, "svg"),
+                             (self.act_export_configs, "zip"), (self.act_export_html, "html"),
+                             (self.act_export_pdf, "pdf"), (self.act_export_csv, "csv")):
+            action.triggered.connect(lambda _=False, kind=kind: self.export(kind))
         self.output_panel.cli.save_requested.connect(self.save_config)
         self.bridge.history_changed.connect(self._update_history_state)
 
@@ -564,6 +587,75 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.tr("Saved: %1").replace("%1", name),
                                      STATUS_TIMEOUT_MS)
 
+    # --- export ---------------------------------------------------------------------------
+
+    def ask_export_path(self, kind: str) -> Path | None:
+        """Ask where to save an export (tests replace this)."""
+        titles = {
+            "png": (self.tr("Export Topology Image"), self.tr("PNG images (*.png)")),
+            "svg": (self.tr("Export Topology Image"), self.tr("SVG images (*.svg)")),
+            "zip": (self.tr("Export Configuration Bundle"), self.tr("ZIP archives (*.zip)")),
+            "html": (self.tr("Export Report"), self.tr("Web pages (*.html)")),
+            "pdf": (self.tr("Export Report"), self.tr("PDF documents (*.pdf)")),
+            "csv": (self.tr("Export Address Table"), self.tr("CSV files (*.csv)")),
+        }
+        title, file_filter = titles[kind]
+        base = self.service.path.with_suffix("") if self.service.path else Path(
+            self.service.project.name.replace("/", "_").replace("\\", "_"))
+        suffix = {"zip": "-config.zip", "csv": "-addresses.csv"}.get(kind, f".{kind}")
+        name, _ = QFileDialog.getSaveFileName(self, title, str(base) + suffix, file_filter)
+        if not name:
+            return None
+        path = Path(name)
+        wanted = "." + kind
+        return path if path.suffix.lower() == wanted else path.with_name(path.name + wanted)
+
+    def export(self, kind: str) -> bool:
+        project = self.service.project
+        if not project.devices:
+            self.statusBar().showMessage(self.tr("Add devices before exporting."),
+                                         STATUS_TIMEOUT_MS)
+            return False
+        if kind == "zip" and not any(self.generator.supports(d)
+                                     for d in project.devices.values()):
+            self.statusBar().showMessage(
+                self.tr("Add a router or switch to generate a configuration."), STATUS_TIMEOUT_MS)
+            return False
+        path = self.ask_export_path(kind)
+        if path is None:
+            return False
+        self.refresh_analysis()
+        explain = self.settings.mode is UserMode.EDUCATION
+        QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            if kind == "png":
+                export.write_png(self.scene, path)
+            elif kind == "svg":
+                export.write_svg(self.scene, path, project.name)
+            elif kind == "zip":
+                export.write_config_bundle(path, project, self.generator, self.findings,
+                                           explain=explain)
+            elif kind == "csv":
+                export.write_address_csv(path, project, self.registry)
+            else:
+                context, image = export.report_context(
+                    project, self.registry, self.generator, self.findings, self.scene,
+                    explain=explain, image_src=export.PDF_IMAGE if kind == "pdf" else None,
+                    lang=self.settings.language.value)
+                if kind == "pdf":
+                    export.write_pdf_report(path, context, image)
+                else:
+                    export.write_html_report(path, context)
+        except OSError as exc:
+            QApplication.restoreOverrideCursor()
+            QMessageBox.warning(self, APP_NAME, self.tr("The file could not be saved.")
+                                + "\n\n" + str(exc))
+            return False
+        QApplication.restoreOverrideCursor()
+        self.statusBar().showMessage(self.tr("Exported: %1").replace("%1", str(path)),
+                                     STATUS_TIMEOUT_MS)
+        return True
+
     # --- routing -----------------------------------------------------------------------------
 
     def open_routing_dialog(self, device_id: uuid.UUID) -> None:
@@ -737,7 +829,13 @@ class MainWindow(QMainWindow):
         texts = {
             self.act_new: self.tr("&New Project"), self.act_open: self.tr("&Open Project…"),
             self.act_save: self.tr("&Save Project"), self.act_save_as: self.tr("Save &As…"),
-            self.act_import: self.tr("&Import…"), self.act_export: self.tr("&Export…"),
+            self.act_import: self.tr("&Import…"), self.act_export: self.tr("&Export"),
+            self.act_export_png: self.tr("Topology Image (&PNG)…"),
+            self.act_export_svg: self.tr("Topology Image (&SVG)…"),
+            self.act_export_configs: self.tr("&Configuration Bundle (ZIP)…"),
+            self.act_export_html: self.tr("&Report (HTML)…"),
+            self.act_export_pdf: self.tr("Report (P&DF)…"),
+            self.act_export_csv: self.tr("&Address Table (CSV)…"),
             self.act_delete: self.tr("&Delete"), self.act_connect: self.tr("&Connect Devices"),
             self.act_zoom_in: self.tr("Zoom &In"), self.act_zoom_out: self.tr("Zoom &Out"),
             self.act_zoom_reset: self.tr("&Actual Size"),

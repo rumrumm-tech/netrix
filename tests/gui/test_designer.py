@@ -2,6 +2,7 @@
 
 import time
 import uuid
+import zipfile
 from ipaddress import IPv4Address, IPv4Interface
 
 import pytest
@@ -15,6 +16,7 @@ from netrix.app.commands import (
     InstallModule,
     RenameDevice,
     SetDefaultGateway,
+    SetInterfaceDescription,
     SetInterfaceIPv4,
     SetInterfaceState,
 )
@@ -464,3 +466,55 @@ def test_reachability_matrix_and_ping_dialog(window, monkeypatch):
     monkeypatch.setattr(window, "ask_ping", lambda: (pc0, IPv4Address("192.168.0.1")))
     window.ping()
     assert window.statusBar().currentMessage() == "Ping başarılı."
+
+
+def _export(window, kind, path):
+    window.ask_export_path = lambda _kind: path
+    assert window.export(kind)
+    assert path.exists() and path.stat().st_size > 0
+    return path
+
+
+def test_export_everything(window, tmp_path):
+    _two_lans(window)
+    png = _export(window, "png", tmp_path / "t.png")
+    image = QImage(str(png))
+    assert image.width() > 400 and image.height() > 200
+    svg = _export(window, "svg", tmp_path / "t.svg").read_text(encoding="utf-8")
+    assert svg.startswith("<?xml") and "<svg" in svg
+    bundle = _export(window, "zip", tmp_path / "c.zip")
+    with zipfile.ZipFile(bundle) as archive:
+        names = set(archive.namelist())
+        assert len(names) == 3 and "README.txt" in names
+        readme = archive.read("README.txt").decode()
+        configs = [archive.read(n).decode() for n in names if n != "README.txt"]
+    assert "192.168.0.10/24" in readme and "192.168.0.1" in readme
+    assert all("hostname" in text for text in configs)
+    html = _export(window, "html", tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "data:image/png;base64," in html and "Bulgular" in html
+    assert "192.168.1.10" in html
+    pdf = _export(window, "pdf", tmp_path / "r.pdf").read_bytes()
+    assert pdf.startswith(b"%PDF")
+    csv = _export(window, "csv", tmp_path / "a.csv").read_text(encoding="utf-8-sig")
+    assert csv.splitlines()[0].startswith("Cihaz;")
+    assert "192.168.0.10" in csv
+    # The canvas is left as it was: grid back on.
+    assert window.scene.draw_grid
+
+
+def test_export_needs_devices(window, tmp_path):
+    window.ask_export_path = lambda _kind: tmp_path / "x.png"
+    assert not window.export("png")
+    window.add_device("generic.pc", Point())
+    assert not window.export("zip")  # nothing configurable
+    assert window.export("png")
+
+
+def test_report_escapes_user_text(window, tmp_path):
+    pc = window.add_device("generic.pc", Point())
+    window.run_command(RenameDevice(pc, "PC-1"))
+    window.ask_export_path = lambda _kind: tmp_path / "r.html"
+    window.run_command(SetInterfaceDescription(pc, "FastEthernet0", "<script>x</script>"))
+    assert window.export("html")
+    html = (tmp_path / "r.html").read_text(encoding="utf-8")
+    assert "<script>" not in html and "&lt;script&gt;" in html
