@@ -22,6 +22,7 @@ def main() -> None:
             sys.executable, "-m", "PyInstaller",
             "--noconfirm", "--clean", "--onedir", "--windowed",
             "--name", "netrix",
+            "--icon", str(ROOT / "src" / "netrix" / "data" / "icons" / "netrix.ico"),
             "--add-data", f"{data}{sep}netrix/data",
             "--copy-metadata", "netrix",
             "--exclude-module", "tkinter",

@@ -11,8 +11,8 @@ hostname_prefix: Router
 ios:
   family: "15"
   version: 15.1(4)M4
-  image: c2900-universalk9-mz.SPA.151-4.M4.bin
-  verified: false
+  image: c2900-universalk9-mz.SPA.151-1.M4.bin
+  verified: true
 default_admin_up: false
 features: [ip_routing, static_routing, subinterface_dot1q, serial_clocking, hsrp, ospf, eigrp]
 ports:
@@ -24,4 +24,4 @@ slots:
   - {name: "0/3", accepts: [HWIC-2T]}
 sources:
   - Cisco 2900 Series ISR data sheet (3 onboard GE ports, 4 EHWIC slots)
-  - Packet Tracer 2911 model; IOS image to be confirmed with `show version`
+  - "Packet Tracer 2911 `show version` (2026-12-15): IOS 15.1(4)M4, onboard GE ports confirmed"

@@ -13,6 +13,7 @@ from netrix.app.logging_setup import configure_logging
 from netrix.app.settings import SettingsStore
 from netrix.core.library import DeviceRegistry
 from netrix.gui.i18n import LanguageManager
+from netrix.gui.icons import app_icon
 from netrix.gui.main_window import MainWindow
 from netrix.gui.theme.dark import apply_dark_theme
 
@@ -27,6 +28,7 @@ def run(argv: Sequence[str]) -> int:
     app.setApplicationDisplayName(APP_NAME)
     app.setApplicationVersion(__version__)
     apply_dark_theme(app)
+    app.setWindowIcon(app_icon())
 
     store = SettingsStore()
     settings = store.load()

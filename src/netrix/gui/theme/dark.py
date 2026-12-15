@@ -5,16 +5,20 @@ from __future__ import annotations
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
 
-BACKGROUND = QColor("#1e2127")
-SURFACE = QColor("#262a31")
-SURFACE_ALT = QColor("#2d323a")
-BORDER = QColor("#3a404a")
-TEXT = QColor("#e6e9ef")
-TEXT_MUTED = QColor("#9aa3b2")
-ACCENT = QColor("#3d8bfd")
-CANVAS = QColor("#1a1d22")
-GRID_MINOR = QColor("#23272e")
-GRID_MAJOR = QColor("#2c313a")
+# Neon green on green-black, matching the Netrix logo.
+BACKGROUND = QColor("#0b120e")
+SURFACE = QColor("#101a14")
+SURFACE_ALT = QColor("#16241c")
+BORDER = QColor("#1f3a2a")
+TEXT = QColor("#e3f5ea")
+TEXT_MUTED = QColor("#8aa898")
+ACCENT = QColor("#2bf57a")
+ACCENT_SOFT = QColor("#46fc88")
+ACCENT_DIM = QColor("#0f5c31")
+ON_ACCENT = QColor("#03140a")
+CANVAS = QColor("#070d0a")
+GRID_MINOR = QColor("#0f1913")
+GRID_MAJOR = QColor("#16271d")
 
 _STYLE_SHEET = f"""
 QMainWindow::separator {{ background: {BORDER.name()}; width: 1px; height: 1px; }}
@@ -26,6 +30,30 @@ QTabBar::tab:selected {{
     background: {SURFACE_ALT.name()}; border-bottom: 2px solid {ACCENT.name()};
 }}
 QTreeView, QPlainTextEdit, QListView {{ background: {SURFACE.name()}; border: none; }}
+QLineEdit, QSpinBox, QComboBox {{
+    background: {SURFACE.name()}; border: 1px solid {BORDER.name()}; border-radius: 4px;
+    padding: 3px 6px;
+}}
+QLineEdit:focus, QSpinBox:focus, QComboBox:focus {{ border: 1px solid {ACCENT.name()}; }}
+QPushButton {{
+    background: {SURFACE_ALT.name()}; border: 1px solid {ACCENT_DIM.name()}; border-radius: 4px;
+    padding: 5px 14px;
+}}
+QPushButton:hover {{ border: 1px solid {ACCENT.name()}; color: {ACCENT_SOFT.name()}; }}
+QPushButton:pressed {{ background: {ACCENT_DIM.name()}; }}
+QToolButton:checked {{ background: {ACCENT_DIM.name()}; border-radius: 4px; }}
+QHeaderView::section {{
+    background: {SURFACE_ALT.name()}; border: none; border-bottom: 1px solid {BORDER.name()};
+    padding: 4px;
+}}
+QMenu {{ background: {SURFACE.name()}; border: 1px solid {BORDER.name()}; }}
+QMenu::item:selected, QMenuBar::item:selected {{
+    background: {ACCENT_DIM.name()}; color: {ACCENT_SOFT.name()};
+}}
+QScrollBar:vertical, QScrollBar:horizontal {{ background: {BACKGROUND.name()}; border: none; }}
+QScrollBar::handle {{ background: {BORDER.name()}; border-radius: 4px; }}
+QScrollBar::handle:hover {{ background: {ACCENT_DIM.name()}; }}
+QCheckBox::indicator:checked {{ background: {ACCENT.name()}; border-radius: 2px; }}
 """
 
 
@@ -46,7 +74,7 @@ def apply_dark_theme(app: QApplication) -> None:
         QPalette.ColorRole.ButtonText: TEXT,
         QPalette.ColorRole.BrightText: QColor("#ff6b6b"),
         QPalette.ColorRole.Highlight: ACCENT,
-        QPalette.ColorRole.HighlightedText: QColor("#ffffff"),
+        QPalette.ColorRole.HighlightedText: ON_ACCENT,
         QPalette.ColorRole.Link: ACCENT,
     }
     for role, color in roles.items():

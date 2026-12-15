@@ -61,11 +61,27 @@ def test_every_definition_names_its_sources(registry):
         assert definition.sources
 
 
-def test_ios_versions_are_not_marked_verified_without_evidence(registry):
-    # Flip a definition to verified only after checking `show version` in Packet Tracer.
+def test_ios_versions_are_verified_only_with_show_version_evidence(registry):
+    # A definition is flipped to verified only after `show version` was checked in Packet
+    # Tracer, and the evidence is recorded in its sources.
+    verified = set()
     for definition in registry.devices():
-        if definition.ios is not None:
-            assert definition.ios.verified is False
+        if definition.ios is not None and definition.ios.verified:
+            assert any("show version" in s for s in definition.sources)
+            verified.add(definition.id)
+    assert verified == {"cisco.isr.1941", "cisco.isr.2911"}
+
+
+def test_routers_match_packet_tracer_show_version(registry):
+    for model_id, image, ports in (
+        ("cisco.isr.1941", "c1900-universalk9-mz.SPA.151-1.M4.bin", 2),
+        ("cisco.isr.2911", "c2900-universalk9-mz.SPA.151-1.M4.bin", 3),
+    ):
+        definition = registry.get(model_id)
+        assert definition.ios.version == "15.1(4)M4"
+        assert definition.ios.image == image
+        gig = [n for g in definition.ports for n in g.expand() if n.startswith("GigabitEthernet")]
+        assert len(gig) == ports
 
 
 def test_switch_capabilities_differ(registry):

@@ -28,15 +28,15 @@ if TYPE_CHECKING:
 ICON = 56.0
 GRID = 20.0
 CATEGORY_COLORS = {
-    Category.ROUTER: QColor("#3d8bfd"),
-    Category.SWITCH: QColor("#20c997"),
-    Category.END_DEVICE: QColor("#adb5bd"),
+    Category.ROUTER: QColor("#46fc88"),
+    Category.SWITCH: QColor("#3ad7e0"),
+    Category.END_DEVICE: QColor("#b3c7bb"),
     Category.SERVER: QColor("#b197fc"),
     Category.WIRELESS: QColor("#fd9843"),
 }
 CABLE_STYLES = {
-    CableType.COPPER_STRAIGHT: (QColor("#c9d1d9"), Qt.PenStyle.SolidLine),
-    CableType.COPPER_CROSSOVER: (QColor("#c9d1d9"), Qt.PenStyle.DashLine),
+    CableType.COPPER_STRAIGHT: (QColor("#9fc4ad"), Qt.PenStyle.SolidLine),
+    CableType.COPPER_CROSSOVER: (QColor("#9fc4ad"), Qt.PenStyle.DashLine),
     CableType.SERIAL: (QColor("#ff6b6b"), Qt.PenStyle.DashDotLine),
     CableType.FIBER: (QColor("#fd9843"), Qt.PenStyle.SolidLine),
     CableType.CONSOLE: (QColor("#74c0fc"), Qt.PenStyle.DotLine),

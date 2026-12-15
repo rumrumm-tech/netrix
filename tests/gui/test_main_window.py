@@ -4,6 +4,7 @@ from PySide6.QtWidgets import QApplication
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.library import DeviceRegistry
 from netrix.gui.i18n import LanguageManager
+from netrix.gui.icons import app_icon, icon_path
 from netrix.gui.main_window import MainWindow
 
 pytestmark = pytest.mark.gui
@@ -73,3 +74,9 @@ def test_library_lists_every_device_model(window):
     assert len(names) == 8
     assert "Cisco 2911" in names
     assert "Cisco Catalyst 3560-24PS" in names
+
+
+def test_window_uses_the_netrix_logo(window):
+    assert icon_path().is_file()
+    assert not app_icon().isNull()
+    assert not window.windowIcon().isNull()

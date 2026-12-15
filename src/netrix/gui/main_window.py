@@ -43,6 +43,7 @@ from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
 from netrix.gui.i18n import LanguageManager
+from netrix.gui.icons import app_icon, icon_path
 from netrix.gui.messages import cable_name, cable_reason, cabling_error, command_name, error_text
 from netrix.gui.panels.library import DeviceLibraryPanel
 from netrix.gui.panels.output import OutputPanel
@@ -143,6 +144,7 @@ class MainWindow(QMainWindow):
         self.act_zoom_out = self._action(None, keys.ZoomOut)
         self.act_zoom_reset = self._action(None, "Ctrl+0")
         self.act_quit = self._action(None, keys.Quit)
+        self.setWindowIcon(app_icon())
         self.act_about = self._action(None)
 
         self.language_group = QActionGroup(self)
@@ -479,6 +481,7 @@ class MainWindow(QMainWindow):
         QMessageBox.about(
             self,
             self.tr("About Netrix"),
+            f'<img src="{icon_path().as_uri()}" width="72" height="72"><br>'
             f"<b>{APP_NAME}</b> {__version__}<br>{TAGLINE}<br><br>"
             + self.tr("Network topology design and configuration assistant.")
             + "<br>" + self.tr("Open source under the MIT licence.")
