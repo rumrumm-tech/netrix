@@ -9,7 +9,11 @@ from netrix.app.commands import CommandError, Context
 from netrix.app.project_service import ProjectService
 from netrix.core.config import ConfigGenerator
 from netrix.core.io.cli_import import guess_model
-from netrix.core.io.running_config import parse_running_config, parse_vlan_ids
+from netrix.core.io.running_config import (
+    parse_running_config,
+    parse_vlan_ids,
+    split_configs,
+)
 from netrix.core.model import OriginSource, Point
 from tests.unit.core.helpers_topology import (
     REGISTRY,
@@ -237,3 +241,12 @@ def test_generated_configuration_round_trips(build):
         service.execute(command)
         assert service.project.devices[command.device_id].model_ref == device.model_ref
     assert _texts(service.project) == original
+
+
+def test_split_several_pasted_configurations():
+    text = PT_ROUTER + "\nSW1#show running-config\nBuilding configuration...\n" + SWITCH \
+        + "\nhostname R3\ninterface Gi0/0\n ip address 10.3.0.1 255.255.255.0\n"
+    parts = split_configs(text)
+    assert [parse_running_config(p).hostname for p in parts] == ["R1", "SW1", "R3"]
+    assert parse_running_config(parts[0]).interfaces["Serial0/0/0"].ipv4 is not None
+    assert split_configs(SWITCH) == [SWITCH.rstrip("\n")]

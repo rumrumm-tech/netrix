@@ -51,6 +51,7 @@ from netrix.core.config import ConfigGenerator, GenerationError
 from netrix.core.config.generator import natural_key
 from netrix.core.io.files import atomic_write_text
 from netrix.core.io.native import FILE_SUFFIX, ProjectFileError
+from netrix.core.io.running_config import split_configs
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import Device, Endpoint, Interface, Point
 from netrix.core.model.patch import ChangeSet
@@ -103,6 +104,7 @@ class MainWindow(QMainWindow):
         self.findings: list[Finding] = []
         self._cli_scope: list[uuid.UUID] | None = None
         self.routing_dialog: RoutingDialog | None = None
+        self.pt_guide_box: QMessageBox | None = None
         self._analysis_timer = QTimer(self)
         self._analysis_timer.setSingleShot(True)
         self._analysis_timer.setInterval(ANALYSIS_DELAY_MS)
@@ -180,6 +182,7 @@ class MainWindow(QMainWindow):
         self.act_import = self._action(sp.SP_ArrowDown)
         self.act_import_files = self._action(None, "Ctrl+I")
         self.act_import_paste = self._action(None, "Ctrl+Shift+I")
+        self.act_pt_guide = self._action(None)
         self.act_export = self._action(sp.SP_ArrowUp)
         self.act_export_png = self._action(None, "Ctrl+E")
         self.act_export_svg = self._action(None)
@@ -237,6 +240,8 @@ class MainWindow(QMainWindow):
         self.act_export.setMenu(self.menu_export)
         self.menu_import = QMenu(self)
         self.menu_import.addActions([self.act_import_files, self.act_import_paste])
+        self.menu_import.addSeparator()
+        self.menu_import.addAction(self.act_pt_guide)
         self.act_import.setMenu(self.menu_import)
         self.menu_file.addActions([self.act_import, self.act_export])
         self.menu_file.addSeparator()
@@ -262,6 +267,7 @@ class MainWindow(QMainWindow):
         self.menu_settings.addMenu(self.menu_language)
         self.menu_settings.addMenu(self.menu_mode)
         self.menu_help = bar.addMenu("")
+        self.menu_help.addAction(self.act_pt_guide)
         self.menu_help.addAction(self.act_about)
 
     def _create_toolbar(self) -> None:
@@ -320,6 +326,7 @@ class MainWindow(QMainWindow):
         self.output_panel.finding_activated.connect(self.focus_device)
         self.act_import_files.triggered.connect(self.import_config_files)
         self.act_import_paste.triggered.connect(self.paste_config)
+        self.act_pt_guide.triggered.connect(lambda _=False: self.show_pt_guide())
         for action, kind in ((self.act_export_png, "png"), (self.act_export_svg, "svg"),
                              (self.act_export_configs, "zip"), (self.act_export_html, "html"),
                              (self.act_export_pdf, "pdf"), (self.act_export_csv, "csv")):
@@ -628,6 +635,7 @@ class MainWindow(QMainWindow):
 
     def import_config_files(self) -> None:
         sources: list[tuple[str, str]] = []
+        packet_tracer = False
         for path in self.ask_import_files():
             try:
                 if path.stat().st_size > self.MAX_IMPORT_BYTES:
@@ -637,7 +645,13 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, APP_NAME, self.tr("The file could not be read.")
                                     + "\n\n" + str(exc))
                 continue
+            if path.suffix.lower() in {".pkt", ".pka"} or text.startswith("\x00") \
+                    or "\x00" in text[:4096]:
+                packet_tracer = True
+                continue
             sources.append((path.name, text))
+        if packet_tracer:
+            self.show_pt_guide(self.tr("Packet Tracer files are encrypted and cannot be read directly. Import the devices' running configurations instead:"))  # noqa: E501
         if sources:
             self.import_configs(sources)
 
@@ -646,22 +660,39 @@ class MainWindow(QMainWindow):
         if answer is not None and answer[0].strip():
             self.import_configs([(self.tr("Pasted text"), answer[0])], answer[1])
 
-    def _free_position(self, index: int) -> Point:
+    def _free_position(self) -> Point:
         devices = self.service.project.devices.values()
         if not devices:
-            return Point(x=snap(index * 180.0), y=0)
+            return Point()
         right = max(d.position.x for d in devices)
         top = min(d.position.y for d in devices)
-        return Point(x=snap(right + 180.0 * (index + 1)), y=snap(top))
+        return Point(x=snap(right + 180.0), y=snap(top))
+
+    def pt_guide_text(self) -> str:
+        return self.tr("<ol><li>In Packet Tracer, click a router or switch and open the <b>CLI</b> tab.</li><li>Type <code>enable</code>, then <code>terminal length 0</code>, then <code>show running-config</code>.</li><li>Press <b>Copy</b> under the CLI window.</li><li>In Netrix choose File → Import → Paste Running Configuration (Ctrl+Shift+I) and paste. You can paste several devices one after another.</li><li>Draw the cables on the canvas, and enter PC addresses from their Desktop → IP Configuration.</li></ol>")  # noqa: E501
+
+    def show_pt_guide(self, intro: str = "") -> None:
+        """Non-modal help on bringing a Packet Tracer topology into Netrix."""
+        box = QMessageBox(QMessageBox.Icon.Information, self.tr("Import from Packet Tracer"),
+                          "", QMessageBox.StandardButton.Ok, self)
+        box.setTextFormat(Qt.TextFormat.RichText)
+        box.setText((f"<p>{intro}</p>" if intro else "") + self.pt_guide_text())
+        box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        box.open()
+        self.pt_guide_box = box
 
     def import_configs(self, sources: list[tuple[str, str]], model_ref: str | None = None
                        ) -> list[ImportPlan]:
         """Import each text as one undoable step and show a report."""
         results: list[tuple[str, ImportPlan | str]] = []
         plans: list[ImportPlan] = []
-        created = 0
+        expanded = []
         for name, text in sources:
-            position = self._free_position(created)
+            parts = split_configs(text)
+            expanded += [(name if len(parts) == 1 else f"{name} ({n})", part)
+                         for n, part in enumerate(parts, start=1)]
+        for name, text in expanded:
+            position = self._free_position()
             try:
                 plan = plan_import(Context(self.service.project, self.registry), text, position,
                                    model_ref=model_ref)
@@ -670,7 +701,6 @@ class MainWindow(QMainWindow):
             except CommandError as exc:
                 results.append((name, error_text(exc)))
                 continue
-            created += plan.created
             plans.append(plan)
             results.append((name, plan))
         self._show_analysis(import_report(results, self.registry))
@@ -924,6 +954,7 @@ class MainWindow(QMainWindow):
             self.act_import: self.tr("&Import"), self.act_export: self.tr("&Export"),
             self.act_import_files: self.tr("Running Configuration from &Files…"),
             self.act_import_paste: self.tr("&Paste Running Configuration…"),
+            self.act_pt_guide: self.tr("Import from Packet &Tracer…"),
             self.act_export_png: self.tr("Topology Image (&PNG)…"),
             self.act_export_svg: self.tr("Topology Image (&SVG)…"),
             self.act_export_configs: self.tr("&Configuration Bundle (ZIP)…"),

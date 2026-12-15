@@ -31,7 +31,9 @@ Windows installer, a portable Windows zip, a Debian package and a Linux zip.
 - VLAN, trunk, router-on-a-stick, Katman 3 switch (SVI), statik rota ve OSPF
 - Yönlendirme tablosu (F7), ping benzetimi ve erişim matrisi
 - İçe aktarma: `show running-config` çıktısından cihaz oluşturma/güncelleme (dosyadan ya da
-  yapıştırarak); model, arayüz adlarından tanınır
+  yapıştırarak, birden çok cihaz tek seferde); model, arayüz adlarından tanınır. Packet
+  Tracer topolojileri bu yolla aktarılır (Yardım → Packet Tracer'dan Aktarma); şifreli `.pkt`
+  dosyaları bilinçli olarak okunmaz.
 - Dışa aktarma: PNG/SVG topoloji görüntüsü, yapılandırma paketi (ZIP), HTML/PDF rapor,
   CSV adres tablosu
 - Türkçe ve İngilizce arayüz

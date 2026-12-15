@@ -469,3 +469,33 @@ class _Parser:
 def parse_running_config(text: str) -> RunningConfig:
     """Parse IOS configuration text. Never raises for bad input; problems become notes."""
     return _Parser(text).run()
+
+
+_START = re.compile(r"^(building configuration|current configuration)", re.IGNORECASE)
+_SHOW_RUN = re.compile(r"^\S+#\s*(sh|sho|show)\s+(run|running-config)", re.IGNORECASE)
+
+
+def split_configs(text: str) -> list[str]:
+    """Split text holding several devices' configurations (pasted one after another).
+
+    A new device starts at a ``show running-config`` prompt or a "Building configuration"
+    header once the current part already has a hostname, or at a second ``hostname`` line.
+    """
+    parts: list[list[str]] = [[]]
+    has_hostname = False
+    header_pending = False
+    for line in text[:MAX_INPUT_CHARS].splitlines():
+        stripped = line.strip()
+        starts = bool(_SHOW_RUN.match(stripped) or _START.match(stripped))
+        if starts and has_hostname and not header_pending:
+            parts.append([])
+            has_hostname = False
+        header_pending = starts or (header_pending and not stripped.lower().startswith(
+            "hostname "))
+        if stripped.lower().startswith("hostname ") and not line[:1].isspace():
+            if has_hostname:
+                parts.append([])
+            has_hostname = True
+            header_pending = False
+        parts[-1].append(line)
+    return ["\n".join(part) for part in parts if any(p.strip() for p in part)]

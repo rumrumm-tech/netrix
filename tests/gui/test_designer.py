@@ -600,3 +600,22 @@ def test_simple_vlan_workflow(window):
         assert window.service.project.devices[sw].interfaces[
             "GigabitEthernet0/1"].switchport.mode == "trunk"
     assert not window.vlan_panel.trunk_button.isEnabled()
+
+
+def test_paste_several_devices_and_packet_tracer_files(window, tmp_path):
+    text = ("R1#show running-config\nhostname R1\ninterface Gi0/0\n ip address 10.0.0.1 "
+            "255.255.255.0\nSW1#show running-config\nBuilding configuration...\nhostname SW1\n"
+            "vlan 30\n")
+    window.ask_pasted_config = lambda: (text, None)
+    window.paste_config()
+    assert {d.hostname for d in window.service.project.devices.values()} == {"R1", "SW1"}
+    positions = [d.position for d in window.service.project.devices.values()]
+    assert positions[0] != positions[1]
+    pkt = tmp_path / "lab.pkt"
+    pkt.write_bytes(b"\x00\x01\x02binary")
+    window.ask_import_files = lambda: [pkt]
+    window.import_config_files()
+    assert window.pt_guide_box is not None and window.pt_guide_box.isVisible()
+    assert "running-config" in window.pt_guide_box.text()
+    window.pt_guide_box.close()
+    assert len(window.service.project.devices) == 2
