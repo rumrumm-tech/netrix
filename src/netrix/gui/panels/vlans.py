@@ -17,8 +17,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from netrix.app.commands import RemoveVlan, SetVlan
+from netrix.app.commands import AssignAccessVlan, AutoTrunks, RemoveVlan, SetVlan, trunk_candidates
 from netrix.core.model import Project
+from netrix.gui.dialogs.vlan_ports import VlanPortsDialog
 
 
 class VlanPanel(QWidget):
@@ -47,6 +48,12 @@ class VlanPanel(QWidget):
         self.delete_button = QPushButton(self)
         self.delete_button.setObjectName("deleteVlan")
         self.delete_button.clicked.connect(self.delete_vlan)
+        self.ports_button = QPushButton(self)
+        self.ports_button.setObjectName("assignPorts")
+        self.ports_button.clicked.connect(self.assign_ports)
+        self.trunk_button = QPushButton(self)
+        self.trunk_button.setObjectName("autoTrunks")
+        self.trunk_button.clicked.connect(self.auto_trunks)
         self.hint = QLabel(self)
         self.hint.setWordWrap(True)
         form = QHBoxLayout()
@@ -60,6 +67,8 @@ class VlanPanel(QWidget):
         layout.addWidget(self.table, 1)
         layout.addLayout(form)
         layout.addLayout(buttons)
+        layout.addWidget(self.ports_button)
+        layout.addWidget(self.trunk_button)
         layout.addWidget(self.hint)
         self.retranslate()
 
@@ -78,7 +87,13 @@ class VlanPanel(QWidget):
             if vlan.id == selected:
                 self.table.selectRow(row)
         self.table.blockSignals(False)
-        self.delete_button.setEnabled(self._selected_vlan() is not None)
+        self._update_buttons()
+
+    def _update_buttons(self) -> None:
+        vlan = self._selected_vlan()
+        self.delete_button.setEnabled(vlan is not None)
+        self.ports_button.setEnabled(vlan is not None)
+        self.trunk_button.setEnabled(bool(self.project and trunk_candidates(self.project)))
 
     @staticmethod
     def _usage(project: Project) -> dict[int, int]:
@@ -106,7 +121,7 @@ class VlanPanel(QWidget):
 
     def _load_selected(self) -> None:
         vlan = self._selected_vlan()
-        self.delete_button.setEnabled(vlan is not None)
+        self._update_buttons()
         if vlan is not None and self.project is not None and vlan in self.project.vlans:
             self.id_spin.setValue(vlan)
             self.name_edit.setText(self.project.vlans[vlan].name)
@@ -120,13 +135,32 @@ class VlanPanel(QWidget):
         if vlan is not None:
             self.command_requested.emit(RemoveVlan(vlan))
 
+    def ports_dialog(self, vlan: int) -> VlanPortsDialog | None:
+        """Run the port dialog; returns it when accepted (tests replace this)."""
+        assert self.project is not None
+        dialog = VlanPortsDialog(self.project, vlan, self)
+        return dialog if dialog.exec() == VlanPortsDialog.DialogCode.Accepted else None
+
+    def assign_ports(self) -> None:
+        vlan = self._selected_vlan()
+        if vlan is None or self.project is None:
+            return
+        dialog = self.ports_dialog(vlan)
+        if dialog is not None and dialog.chosen_ports():
+            self.command_requested.emit(AssignAccessVlan(dialog.chosen_ports(), vlan))
+
+    def auto_trunks(self) -> None:
+        self.command_requested.emit(AutoTrunks())
+
     def retranslate(self) -> None:
         self.table.setHorizontalHeaderLabels(["ID", self.tr("Name"), self.tr("In use")])
         self.name_edit.setPlaceholderText(self.tr("VLAN name, e.g. Students"))
         self.save_button.setText(self.tr("Add / Rename"))
         self.delete_button.setText(self.tr("Delete"))
-        self.hint.setText(self.tr("VLAN 1 always exists. Switches get these VLANs in their "
-                                  "generated configuration."))
+        self.ports_button.setText(self.tr("Assign Switch Ports…"))
+        self.trunk_button.setText(self.tr("Set Trunks Automatically"))
+        self.trunk_button.setToolTip(self.tr("Links between switches, and towards a router with sub-interfaces, become trunks."))  # noqa: E501
+        self.hint.setText(self.tr("1) Add a VLAN. 2) Select a PC and choose its VLAN in Properties, or assign switch ports here. 3) Set the trunks automatically."))  # noqa: E501
 
     def changeEvent(self, event: QEvent) -> None:
         if event.type() == QEvent.Type.LanguageChange:

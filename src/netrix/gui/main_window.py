@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QStyle,
+    QTabWidget,
     QToolBar,
     QToolButton,
     QWidget,
@@ -114,19 +115,23 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(self.view)
 
         self.library_panel = DeviceLibraryPanel(registry, self)
+        self.vlan_panel = VlanPanel(self)
         self.properties_panel = PropertiesPanel(registry, self)
         self.output_panel = OutputPanel(self)
-        self.vlan_panel = VlanPanel(self)
-        self.library_dock = self._dock("libraryDock", self.library_panel,
+        # Library and VLANs share the left side as two tabs at the top (no close buttons).
+        self.sidebar = QTabWidget(self)
+        self.sidebar.setObjectName("sidebarTabs")
+        self.sidebar.setDocumentMode(True)
+        self.sidebar.addTab(self.library_panel, "")
+        self.sidebar.addTab(self.vlan_panel, "")
+        self.library_dock = self._dock("libraryDock", self.sidebar,
                                        Qt.DockWidgetArea.LeftDockWidgetArea)
+        self.library_dock.setFeatures(QDockWidget.DockWidgetFeature.NoDockWidgetFeatures)
+        self.library_dock.setTitleBarWidget(QWidget(self.library_dock))
         self.properties_dock = self._dock("propertiesDock", self.properties_panel,
                                           Qt.DockWidgetArea.RightDockWidgetArea)
         self.output_dock = self._dock("outputDock", self.output_panel,
                                       Qt.DockWidgetArea.BottomDockWidgetArea)
-        self.vlan_dock = self._dock("vlanDock", self.vlan_panel,
-                                    Qt.DockWidgetArea.LeftDockWidgetArea)
-        self.tabifyDockWidget(self.library_dock, self.vlan_dock)
-        self.library_dock.raise_()
 
         self._create_actions()
         self._create_menus()
@@ -243,8 +248,7 @@ class MainWindow(QMainWindow):
         self.menu_view = bar.addMenu("")
         self.menu_view.addActions([self.act_zoom_in, self.act_zoom_out, self.act_zoom_reset])
         self.menu_view.addSeparator()
-        for dock in (self.library_dock, self.vlan_dock, self.properties_dock,
-                     self.output_dock):
+        for dock in (self.properties_dock, self.output_dock):
             self.menu_view.addAction(dock.toggleViewAction())
         self.menu_tools = bar.addMenu("")
         self.menu_tools.addActions([self.act_analyze, self.act_generate])
@@ -909,7 +913,8 @@ class MainWindow(QMainWindow):
     def retranslate(self) -> None:
         self._update_findings_label()
         self.library_dock.setWindowTitle(self.tr("Device Library"))
-        self.vlan_dock.setWindowTitle(self.tr("VLANs"))
+        self.sidebar.setTabText(0, self.tr("Device Library"))
+        self.sidebar.setTabText(1, self.tr("VLANs"))
         self.properties_dock.setWindowTitle(self.tr("Properties"))
         self.output_dock.setWindowTitle(self.tr("Configuration and Analysis"))
         self.toolbar.setWindowTitle(self.tr("Main Toolbar"))

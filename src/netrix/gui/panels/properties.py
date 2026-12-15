@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 from netrix.app.commands import (
     AddSubinterface,
     AddSvi,
+    AssignAccessVlan,
     Command,
     RemoveInterface,
     RenameDevice,
@@ -109,11 +110,12 @@ class PropertiesPanel(QWidget):
         self.gateway_edit.setPlaceholderText("192.168.1.1")
         self.gateway_edit.editingFinished.connect(self._apply_gateway)
         self.form = QFormLayout()
-        self.form.addRow(self.model_label)
         self.hostname_row_label = QLabel()
-        self.form.addRow(self.hostname_row_label, self.hostname_edit)
         self.gateway_row_label = QLabel()
-        self.form.addRow(self.gateway_row_label, self.gateway_edit)
+        for row in ((self.model_label,), (self.hostname_row_label, self.hostname_edit),
+                    (self.gateway_row_label, self.gateway_edit)):
+            self.form.addRow(*row)
+        self._build_host_vlan_row()
 
         self.table = QTableWidget(0, 3)
         self.table.setObjectName("interfaceTable")
@@ -154,6 +156,17 @@ class PropertiesPanel(QWidget):
         layout.addLayout(actions)
         layout.addWidget(self._build_interface_box())
         return page
+
+    def _build_host_vlan_row(self) -> None:
+        """End devices choose their VLAN directly; it sets the switch port they plug into."""
+        self.host_vlan_combo = QComboBox()
+        self.host_vlan_combo.setObjectName("hostVlan")
+        self.host_vlan_combo.activated.connect(self._apply_host_vlan)
+        self.host_vlan_label = QLabel()
+        self.form.addRow(self.host_vlan_label, self.host_vlan_combo)
+        self.host_vlan_hint = QLabel()
+        self.host_vlan_hint.setWordWrap(True)
+        self.form.addRow(self.host_vlan_hint)
 
     def _build_interface_box(self) -> QGroupBox:
         self.iface_box = QGroupBox()
@@ -233,6 +246,7 @@ class PropertiesPanel(QWidget):
         if has_gateway and not self.gateway_edit.hasFocus():
             gateway = getattr(device.config, "default_gateway", None)
             self.gateway_edit.setText(str(gateway) if gateway else "")
+        self._show_host_vlan(device)
         selected = self._selected_interface()
         self.table.blockSignals(True)
         rows = sorted(device.interfaces.values(), key=lambda i: natural_key(i.name))
@@ -262,6 +276,64 @@ class PropertiesPanel(QWidget):
                 self.table.selectRow(row)
         self.table.blockSignals(False)
         self._load_interface_editor()
+
+    def access_port_of(self, device: Device) -> tuple[Device, str] | None:
+        """The switch port an end device is plugged into, if any."""
+        project = self.project
+        if project is None:
+            return None
+        for iface in sorted(device.interfaces.values(), key=lambda i: natural_key(i.name)):
+            link = project.link_at(device.id, iface.name)
+            if link is None:
+                continue
+            end = link.b if link.a.device_id == device.id else link.a
+            peer = project.devices.get(end.device_id)
+            if peer is not None and peer.interfaces[end.interface].switchport is not None:
+                return peer, end.interface
+        return None
+
+    def _show_host_vlan(self, device: Device) -> None:
+        is_end = device.config.kind in {"host", "access_point"}
+        port = self.access_port_of(device) if is_end else None
+        for widget in (self.host_vlan_label, self.host_vlan_combo, self.host_vlan_hint):
+            widget.setVisible(is_end)
+        if not is_end:
+            return
+        assert self.project is not None
+        combo = self.host_vlan_combo
+        combo.blockSignals(True)
+        combo.clear()
+        if port is None:
+            combo.setEnabled(False)
+            self.host_vlan_hint.setText(self.tr("Plug it into a switch port to choose its VLAN."))
+            combo.blockSignals(False)
+            return
+        peer, name = port
+        switchport = peer.interfaces[name].switchport
+        assert switchport is not None
+        combo.addItem(self.tr("VLAN 1 (default)"), 1)
+        for vlan in sorted(self.project.vlans.values(), key=lambda v: v.id):
+            if vlan.id != 1:
+                combo.addItem(f"VLAN {vlan.id} — {vlan.name}", vlan.id)
+        if switchport.mode != "trunk":  # a dynamic port towards a PC works as access VLAN 1
+            current = switchport.access_vlan if switchport.mode == "access" else 1
+            combo.setCurrentIndex(max(combo.findData(current), 0))
+        else:
+            combo.insertItem(0, self.tr("(the port is a trunk)"), None)
+            combo.setCurrentIndex(0)
+        combo.setEnabled(True)
+        self.host_vlan_hint.setText(self.tr("Sets %1 %2 to access mode on this VLAN.")
+                                    .replace("%1", peer.hostname).replace("%2", name))
+        combo.blockSignals(False)
+
+    def _apply_host_vlan(self) -> None:
+        device = self._current_device()
+        vlan = self.host_vlan_combo.currentData()
+        port = self.access_port_of(device) if device is not None else None
+        if port is None or vlan is None:
+            return
+        peer, name = port
+        self.command_requested.emit(AssignAccessVlan(((peer.id, name),), int(vlan)))
 
     def _show_link(self, link: Link) -> None:
         assert self.project is not None
@@ -447,6 +519,7 @@ class PropertiesPanel(QWidget):
         self.empty_label.setText(self.tr("Select a device or connection to see its properties."))
         self.hostname_row_label.setText(self.tr("Hostname"))
         self.gateway_row_label.setText(self.tr("Default gateway"))
+        self.host_vlan_label.setText(self.tr("VLAN"))
         self.table.setHorizontalHeaderLabels([self.tr("Interface"), self.tr("Address / VLAN"),
                                               self.tr("Connected to")])
         self.up_check.setText(self.tr("Enabled (no shutdown)"))

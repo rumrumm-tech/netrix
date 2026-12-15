@@ -562,3 +562,73 @@ class RenameProject(Command):
     def plan(self, ctx: Context) -> Patch:
         name = _validated(_PROJECT_NAME.validate_python, self.name)
         return Patch(name=name)
+
+
+# --- VLAN shortcuts ----------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class AssignAccessVlan(Command):
+    """Put switch ports into access mode on one VLAN, as a single undo step.
+
+    ``ports`` holds (device id, interface name) pairs, possibly on several switches.
+    """
+
+    ports: tuple[tuple[uuid.UUID, str], ...]
+    vlan: int
+    code = "assign_vlan"
+
+    def plan(self, ctx: Context) -> Patch:
+        if self.vlan != 1 and self.vlan not in ctx.project.vlans:
+            raise CommandError("unknown_vlan", vlan=self.vlan)
+        updated: dict[uuid.UUID, Device] = {}
+        for device_id, name in self.ports:
+            device = updated.get(device_id) or _device(ctx, device_id)
+            _check_interface(device, name)
+            current = device.interfaces[name].switchport
+            if current is None:
+                raise CommandError("not_switchport", device=device.hostname, interface=name)
+            switchport = current.model_copy(update={"mode": "access", "access_vlan": self.vlan})
+            updated[device_id] = _updated_interface(device, name,
+                                                    switchport=switchport.model_dump())
+        return Patch(devices=updated)
+
+
+def trunk_candidates(project: Project) -> list[tuple[uuid.UUID, str]]:
+    """Switch ports that should be trunks: towards another switch, or towards a router port
+    that carries sub-interfaces (router-on-a-stick). Ports already in trunk mode are left out."""
+    result = []
+    for link in project.links.values():
+        for end, other in ((link.a, link.b), (link.b, link.a)):
+            device = project.devices.get(end.device_id)
+            peer = project.devices.get(other.device_id)
+            if device is None or peer is None:
+                continue
+            iface = device.interfaces.get(end.interface)
+            peer_iface = peer.interfaces.get(other.interface)
+            if iface is None or peer_iface is None or iface.switchport is None \
+                    or iface.switchport.mode == "trunk":
+                continue
+            towards_switch = peer_iface.switchport is not None
+            towards_stick = any(i.parent == other.interface for i in peer.interfaces.values())
+            if towards_switch or towards_stick:
+                result.append((device.id, end.interface))
+    return sorted(set(result), key=lambda p: (str(p[0]), p[1]))
+
+
+@dataclass(frozen=True)
+class AutoTrunks(Command):
+    """Set every switch port in :func:`trunk_candidates` to trunk mode (one undo step)."""
+
+    code = "auto_trunks"
+
+    def plan(self, ctx: Context) -> Patch:
+        updated: dict[uuid.UUID, Device] = {}
+        for device_id, name in trunk_candidates(ctx.project):
+            device = updated.get(device_id) or _device(ctx, device_id)
+            switchport = device.interfaces[name].switchport
+            assert switchport is not None
+            updated[device_id] = _updated_interface(
+                device, name, switchport=switchport.model_copy(
+                    update={"mode": "trunk"}).model_dump())
+        return Patch(devices=updated)

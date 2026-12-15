@@ -23,6 +23,7 @@ from netrix.app.commands import (
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import CableType, Endpoint, Point
+from netrix.gui.dialogs.vlan_ports import VlanPortsDialog
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.main_window import MainWindow
 
@@ -553,3 +554,49 @@ def test_import_reports_unreadable_text(window):
     window.paste_config()
     assert not window.service.project.devices
     assert "IOS" in window.output_panel.analysis_view.toPlainText()
+
+
+def test_simple_vlan_workflow(window):
+    """Two switches, PCs get their VLAN from Properties, ports in bulk, trunks automatically."""
+    s1 = window.add_device("cisco.catalyst.2960-24tt", Point())
+    s2 = window.add_device("cisco.catalyst.2960-24tt", Point(x=300))
+    pc1 = window.add_device("generic.pc", Point(y=200))
+    connect_by_clicks(window, s1, "GigabitEthernet0/1", s2, "GigabitEthernet0/1")
+    connect_by_clicks(window, pc1, "FastEthernet0", s1, "FastEthernet0/1")
+    for vlan, name in ((10, "Ogrenci"), (20, "Ogretmen")):
+        window.vlan_panel.id_spin.setValue(vlan)
+        window.vlan_panel.name_edit.setText(name)
+        window.vlan_panel.save_button.click()
+    # A PC: choose the VLAN in Properties; the switch port follows.
+    window.scene.clearSelection()
+    window.scene.device_items[pc1].setSelected(True)
+    panel = window.properties_panel
+    assert panel.host_vlan_combo.isVisible() and panel.host_vlan_combo.isEnabled()
+    panel.host_vlan_combo.setCurrentIndex(panel.host_vlan_combo.findData(20))
+    panel.host_vlan_combo.activated.emit(panel.host_vlan_combo.currentIndex())
+    sp = window.service.project.devices[s1].interfaces["FastEthernet0/1"].switchport
+    assert sp.mode == "access" and sp.access_vlan == 20
+    # Many ports at once from the VLAN tab.
+    window.vlan_panel.table.selectRow(0)  # VLAN 10
+
+    def accept(vlan):
+        dialog = VlanPortsDialog(window.service.project, vlan, window)
+        dialog.switch_combo.setCurrentIndex(dialog.switch_combo.findData(s2))
+        dialog.set_checked({"FastEthernet0/1", "FastEthernet0/2", "FastEthernet0/3"})
+        return dialog
+
+    window.vlan_panel.ports_dialog = accept
+    window.vlan_panel.ports_button.click()
+    ports = window.service.project.devices[s2].interfaces
+    assert all(ports[f"FastEthernet0/{n}"].switchport.access_vlan == 10 for n in (1, 2, 3))
+    window.undo()
+    ports = window.service.project.devices[s2].interfaces
+    assert ports["FastEthernet0/1"].switchport.mode == "dynamic_auto"
+    window.redo()
+    # The switch-to-switch link becomes a trunk on both ends with one click.
+    assert window.vlan_panel.trunk_button.isEnabled()
+    window.vlan_panel.trunk_button.click()
+    for sw in (s1, s2):
+        assert window.service.project.devices[sw].interfaces[
+            "GigabitEthernet0/1"].switchport.mode == "trunk"
+    assert not window.vlan_panel.trunk_button.isEnabled()

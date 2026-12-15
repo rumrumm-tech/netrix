@@ -25,7 +25,9 @@ def window(qtbot, tmp_path):
 
 def test_starts_in_turkish_with_all_panels(window):
     assert window.menu_file.title() == "&Dosya"
-    assert window.library_dock.windowTitle() == "Cihaz Kütüphanesi"
+    assert window.sidebar.tabText(0) == "Cihaz Kütüphanesi"
+    assert window.sidebar.tabText(1) == "VLAN'lar"
+    assert not window.library_dock.features() & window.library_dock.features().DockWidgetClosable
     assert window.properties_dock.windowTitle() == "Özellikler"
     assert window.output_panel.tabText(1) == "Bulgular"
     assert window.mode_label.text() == "Eğitim modu"
