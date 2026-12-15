@@ -1,0 +1,6633 @@
+{
+  "schema_version": 1,
+  "id": "acfe35f6-adb0-45f8-8874-49d41aca374f",
+  "name": "Örnek kampüs",
+  "created_at": "2026-12-15T12:00:00Z",
+  "modified_at": "2026-12-15T12:00:00Z",
+  "devices": {
+    "3678be90-cf4b-4e9f-817c-15f2008332f9": {
+      "id": "3678be90-cf4b-4e9f-817c-15f2008332f9",
+      "model_ref": "cisco.isr.2911",
+      "definition_version": 1,
+      "hostname": "R1",
+      "position": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "modules": {
+        "0/0": "HWIC-2T"
+      },
+      "interfaces": {
+        "GigabitEthernet0/0": {
+          "name": "GigabitEthernet0/0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "Serial0/0/0": {
+          "name": "Serial0/0/0",
+          "kind": "physical",
+          "medium": "serial",
+          "speed_mbps": 2.048,
+          "parent": null,
+          "module_slot": "0/0",
+          "admin_up": true,
+          "description": null,
+          "ipv4": "10.0.0.1/30",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "Serial0/0/1": {
+          "name": "Serial0/0/1",
+          "kind": "physical",
+          "medium": "serial",
+          "speed_mbps": 2.048,
+          "parent": null,
+          "module_slot": "0/0",
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "router",
+        "static_routes": [
+          {
+            "network": "0.0.0.0/0",
+            "next_hop": "10.0.0.2",
+            "exit_interface": null,
+            "distance": 1
+          }
+        ],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "849c2ef4-f9b1-4312-b3ee-5e070acf07f1": {
+      "id": "849c2ef4-f9b1-4312-b3ee-5e070acf07f1",
+      "model_ref": "cisco.isr.1941",
+      "definition_version": 1,
+      "hostname": "R2",
+      "position": {
+        "x": 400.0,
+        "y": 0.0
+      },
+      "modules": {
+        "0/0": "HWIC-2T"
+      },
+      "interfaces": {
+        "GigabitEthernet0/0": {
+          "name": "GigabitEthernet0/0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "Serial0/0/0": {
+          "name": "Serial0/0/0",
+          "kind": "physical",
+          "medium": "serial",
+          "speed_mbps": 2.048,
+          "parent": null,
+          "module_slot": "0/0",
+          "admin_up": true,
+          "description": null,
+          "ipv4": "10.0.0.2/30",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        },
+        "Serial0/0/1": {
+          "name": "Serial0/0/1",
+          "kind": "physical",
+          "medium": "serial",
+          "speed_mbps": 2.048,
+          "parent": null,
+          "module_slot": "0/0",
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "router",
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "df53a14b-8490-46c9-9905-1f2b54b95aeb": {
+      "id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+      "model_ref": "cisco.catalyst.3560-24ps",
+      "definition_version": 1,
+      "hostname": "CORE1",
+      "position": {
+        "x": 0.0,
+        "y": 150.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": true,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "23cbe956-4f64-48b0-b048-82dc0c03768b": {
+      "id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW1",
+      "position": {
+        "x": -300.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "1bc33754-4a06-4df7-b8cc-992181d7e6a7": {
+      "id": "1bc33754-4a06-4df7-b8cc-992181d7e6a7",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H1",
+      "position": {
+        "x": -300.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.11/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "c6e1c43e-f78f-4b3d-88f6-4ec306eab8f2": {
+      "id": "c6e1c43e-f78f-4b3d-88f6-4ec306eab8f2",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H2",
+      "position": {
+        "x": -300.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.12/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "e88595d8-817b-49a2-a2c2-5403826eccb2": {
+      "id": "e88595d8-817b-49a2-a2c2-5403826eccb2",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H3",
+      "position": {
+        "x": -300.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.13/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "dc4ec196-0bef-4026-8731-50f0afeec762": {
+      "id": "dc4ec196-0bef-4026-8731-50f0afeec762",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H4",
+      "position": {
+        "x": -300.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.14/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "8357bf65-b996-425e-b9c8-27490f0bf080": {
+      "id": "8357bf65-b996-425e-b9c8-27490f0bf080",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H5",
+      "position": {
+        "x": -300.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.15/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "9eba1127-cb6f-486d-803d-4adb313eeeda": {
+      "id": "9eba1127-cb6f-486d-803d-4adb313eeeda",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H6",
+      "position": {
+        "x": -300.0,
+        "y": 600.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.16/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "66cf4a94-9d8f-4de1-860c-63b0a73ee210": {
+      "id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW2",
+      "position": {
+        "x": -200.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "3f1d3397-b3b3-4454-b80e-e1a74483fcbc": {
+      "id": "3f1d3397-b3b3-4454-b80e-e1a74483fcbc",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H7",
+      "position": {
+        "x": -200.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.17/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "e4512e84-98c1-409f-a940-280cba919a2d": {
+      "id": "e4512e84-98c1-409f-a940-280cba919a2d",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H8",
+      "position": {
+        "x": -200.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.18/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "8b66a408-e317-484d-9012-a1564610a8e4": {
+      "id": "8b66a408-e317-484d-9012-a1564610a8e4",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H9",
+      "position": {
+        "x": -200.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.19/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "f2e2cb69-ac37-4341-9a6f-a8e02a1bbccf": {
+      "id": "f2e2cb69-ac37-4341-9a6f-a8e02a1bbccf",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H10",
+      "position": {
+        "x": -200.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.20/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "11248196-485b-4d16-b24c-1c9acec3506f": {
+      "id": "11248196-485b-4d16-b24c-1c9acec3506f",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H11",
+      "position": {
+        "x": -200.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.21/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "a2db26e5-114c-4f24-b6be-36fc0934193e": {
+      "id": "a2db26e5-114c-4f24-b6be-36fc0934193e",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H12",
+      "position": {
+        "x": -200.0,
+        "y": 600.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.22/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "451e6066-bef6-49d1-ba3b-07b66dab132c": {
+      "id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW3",
+      "position": {
+        "x": -100.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "7ec970e1-0fc6-4439-9cac-ca05e2fe095b": {
+      "id": "7ec970e1-0fc6-4439-9cac-ca05e2fe095b",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H13",
+      "position": {
+        "x": -100.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.23/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "5290716c-8ed1-492b-b4e6-5314cd275b55": {
+      "id": "5290716c-8ed1-492b-b4e6-5314cd275b55",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H14",
+      "position": {
+        "x": -100.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.24/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "6e5bf1fe-3f31-43b9-8070-92e5828f7270": {
+      "id": "6e5bf1fe-3f31-43b9-8070-92e5828f7270",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H15",
+      "position": {
+        "x": -100.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.25/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "eb188db5-2f83-48eb-b51b-e6a73594f56e": {
+      "id": "eb188db5-2f83-48eb-b51b-e6a73594f56e",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H16",
+      "position": {
+        "x": -100.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.26/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "694d13ab-d582-490f-adda-6dfa65760135": {
+      "id": "694d13ab-d582-490f-adda-6dfa65760135",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H17",
+      "position": {
+        "x": -100.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.27/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "7c9dd88c-47f4-424e-baef-225b467c96f0": {
+      "id": "7c9dd88c-47f4-424e-baef-225b467c96f0",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H18",
+      "position": {
+        "x": -100.0,
+        "y": 600.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.28/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "d98ae21c-cedd-4d1a-9252-248c8b6002f1": {
+      "id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW4",
+      "position": {
+        "x": 0.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "75c3a7d2-380a-4468-8a9f-4bc12f9228cf": {
+      "id": "75c3a7d2-380a-4468-8a9f-4bc12f9228cf",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H19",
+      "position": {
+        "x": 0.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.29/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "0fa97fe8-5b79-4c94-be16-c8309dd731b1": {
+      "id": "0fa97fe8-5b79-4c94-be16-c8309dd731b1",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H20",
+      "position": {
+        "x": 0.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.30/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "2f7ae068-1d1a-4500-8a4a-1ea5cfdc224a": {
+      "id": "2f7ae068-1d1a-4500-8a4a-1ea5cfdc224a",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H21",
+      "position": {
+        "x": 0.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.31/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "bf908ebd-b32a-44cc-9c19-32c7720ad6f3": {
+      "id": "bf908ebd-b32a-44cc-9c19-32c7720ad6f3",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H22",
+      "position": {
+        "x": 0.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.32/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "c4fff8ce-b509-4a70-baa1-f3af108b8332": {
+      "id": "c4fff8ce-b509-4a70-baa1-f3af108b8332",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H23",
+      "position": {
+        "x": 0.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.33/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "ee2ef7a5-d163-452a-8c6b-640a06c5602b": {
+      "id": "ee2ef7a5-d163-452a-8c6b-640a06c5602b",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H24",
+      "position": {
+        "x": 0.0,
+        "y": 600.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.34/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199": {
+      "id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW5",
+      "position": {
+        "x": 100.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 20,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "973cadbf-5a8b-41d9-939b-ddca94d78200": {
+      "id": "973cadbf-5a8b-41d9-939b-ddca94d78200",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H25",
+      "position": {
+        "x": 100.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.35/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "bcbe057f-de7b-4719-8162-23d3a5c6e92d": {
+      "id": "bcbe057f-de7b-4719-8162-23d3a5c6e92d",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H26",
+      "position": {
+        "x": 100.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.36/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "f728f5e7-222b-4ec6-a0f9-0e91ff2e2de1": {
+      "id": "f728f5e7-222b-4ec6-a0f9-0e91ff2e2de1",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H27",
+      "position": {
+        "x": 100.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.37/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "49371025-4727-4404-b257-f879035cbff6": {
+      "id": "49371025-4727-4404-b257-f879035cbff6",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H28",
+      "position": {
+        "x": 100.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.38/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "27c577ff-d606-4b57-9729-294c4f4e3914": {
+      "id": "27c577ff-d606-4b57-9729-294c4f4e3914",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H29",
+      "position": {
+        "x": 100.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.39/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "03150c36-bf53-4270-94f4-54c9ffdb47e9": {
+      "id": "03150c36-bf53-4270-94f4-54c9ffdb47e9",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H30",
+      "position": {
+        "x": 100.0,
+        "y": 600.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.20.40/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.20.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "6e84c084-8899-4336-898e-5da210bc7193": {
+      "id": "6e84c084-8899-4336-898e-5da210bc7193",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW6",
+      "position": {
+        "x": 200.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 30,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "b4e064d2-d272-4a67-87ba-e6cf118987a1": {
+      "id": "b4e064d2-d272-4a67-87ba-e6cf118987a1",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H31",
+      "position": {
+        "x": 200.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.41/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "e0ae898f-6f9c-413d-9838-c50d8a5f8880": {
+      "id": "e0ae898f-6f9c-413d-9838-c50d8a5f8880",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H32",
+      "position": {
+        "x": 200.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.42/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "4cb7f577-4983-4135-9647-4fd61ac832fe": {
+      "id": "4cb7f577-4983-4135-9647-4fd61ac832fe",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H33",
+      "position": {
+        "x": 200.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.43/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "956926f3-bf7b-4806-a7e3-bf1aef3770f0": {
+      "id": "956926f3-bf7b-4806-a7e3-bf1aef3770f0",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H34",
+      "position": {
+        "x": 200.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.44/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "5ca10e24-cb0d-4d0b-b7da-13fff4d336d0": {
+      "id": "5ca10e24-cb0d-4d0b-b7da-13fff4d336d0",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H35",
+      "position": {
+        "x": 200.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.30.45/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.30.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "743a1b26-8632-408f-9c90-11a292b4611a": {
+      "id": "743a1b26-8632-408f-9c90-11a292b4611a",
+      "model_ref": "cisco.catalyst.2960-24tt",
+      "definition_version": 1,
+      "hostname": "SW7",
+      "position": {
+        "x": 300.0,
+        "y": 300.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0/1": {
+          "name": "FastEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/2": {
+          "name": "FastEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/3": {
+          "name": "FastEthernet0/3",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/4": {
+          "name": "FastEthernet0/4",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/5": {
+          "name": "FastEthernet0/5",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "access",
+            "access_vlan": 10,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/6": {
+          "name": "FastEthernet0/6",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/7": {
+          "name": "FastEthernet0/7",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/8": {
+          "name": "FastEthernet0/8",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/9": {
+          "name": "FastEthernet0/9",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/10": {
+          "name": "FastEthernet0/10",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/11": {
+          "name": "FastEthernet0/11",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/12": {
+          "name": "FastEthernet0/12",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/13": {
+          "name": "FastEthernet0/13",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/14": {
+          "name": "FastEthernet0/14",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/15": {
+          "name": "FastEthernet0/15",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/16": {
+          "name": "FastEthernet0/16",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/17": {
+          "name": "FastEthernet0/17",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/18": {
+          "name": "FastEthernet0/18",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/19": {
+          "name": "FastEthernet0/19",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/20": {
+          "name": "FastEthernet0/20",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/21": {
+          "name": "FastEthernet0/21",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/22": {
+          "name": "FastEthernet0/22",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/23": {
+          "name": "FastEthernet0/23",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "FastEthernet0/24": {
+          "name": "FastEthernet0/24",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/1": {
+          "name": "GigabitEthernet0/1",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "trunk",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": [
+              10,
+              20,
+              30
+            ]
+          },
+          "dot1q_vlan": null
+        },
+        "GigabitEthernet0/2": {
+          "name": "GigabitEthernet0/2",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 1000.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": {
+            "mode": "dynamic_auto",
+            "access_vlan": 1,
+            "native_vlan": 1,
+            "allowed_vlans": null
+          },
+          "dot1q_vlan": null
+        },
+        "Vlan1": {
+          "name": "Vlan1",
+          "kind": "svi",
+          "medium": "virtual",
+          "speed_mbps": null,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": false,
+          "description": null,
+          "ipv4": null,
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "switch",
+        "ip_routing": false,
+        "default_gateway": null,
+        "static_routes": [],
+        "banner_motd": null,
+        "domain_name": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "8caf2e5f-0d6c-4053-9dc4-7ccf0b46a95d": {
+      "id": "8caf2e5f-0d6c-4053-9dc4-7ccf0b46a95d",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H36",
+      "position": {
+        "x": 300.0,
+        "y": 400.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.46/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "debb71d5-ee19-45f7-a4f3-b6c90672c614": {
+      "id": "debb71d5-ee19-45f7-a4f3-b6c90672c614",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H37",
+      "position": {
+        "x": 300.0,
+        "y": 440.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.47/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "4c378880-04f7-40d5-a97b-c9583fc1bcd8": {
+      "id": "4c378880-04f7-40d5-a97b-c9583fc1bcd8",
+      "model_ref": "generic.server",
+      "definition_version": 1,
+      "hostname": "H38",
+      "position": {
+        "x": 300.0,
+        "y": 480.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.48/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "57801fa7-e233-4515-905d-9639915f8fab": {
+      "id": "57801fa7-e233-4515-905d-9639915f8fab",
+      "model_ref": "generic.pc",
+      "definition_version": 1,
+      "hostname": "H39",
+      "position": {
+        "x": 300.0,
+        "y": 520.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.49/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    },
+    "de39f095-b414-4313-848e-889f23c6569e": {
+      "id": "de39f095-b414-4313-848e-889f23c6569e",
+      "model_ref": "generic.laptop",
+      "definition_version": 1,
+      "hostname": "H40",
+      "position": {
+        "x": 300.0,
+        "y": 560.0
+      },
+      "modules": {},
+      "interfaces": {
+        "FastEthernet0": {
+          "name": "FastEthernet0",
+          "kind": "physical",
+          "medium": "copper",
+          "speed_mbps": 100.0,
+          "parent": null,
+          "module_slot": null,
+          "admin_up": true,
+          "description": null,
+          "ipv4": "192.168.10.50/24",
+          "ipv6": [],
+          "switchport": null,
+          "dot1q_vlan": null
+        }
+      },
+      "config": {
+        "kind": "host",
+        "default_gateway": "192.168.10.1",
+        "dns_server": null
+      },
+      "origin": {
+        "source": "user",
+        "confidence": null,
+        "needs_review": false
+      }
+    }
+  },
+  "links": {
+    "827ef834-cf62-485f-9193-6fabbd878f95": {
+      "id": "827ef834-cf62-485f-9193-6fabbd878f95",
+      "a": {
+        "device_id": "3678be90-cf4b-4e9f-817c-15f2008332f9",
+        "interface": "Serial0/0/0"
+      },
+      "b": {
+        "device_id": "849c2ef4-f9b1-4312-b3ee-5e070acf07f1",
+        "interface": "Serial0/0/0"
+      },
+      "cable": "serial",
+      "dce_end": "a"
+    },
+    "c5f3472a-50da-48a3-99fc-a22b312f666a": {
+      "id": "c5f3472a-50da-48a3-99fc-a22b312f666a",
+      "a": {
+        "device_id": "3678be90-cf4b-4e9f-817c-15f2008332f9",
+        "interface": "GigabitEthernet0/0"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "GigabitEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "2a03b3ea-fdfc-41fe-82b5-ea3166b4bf0d": {
+      "id": "2a03b3ea-fdfc-41fe-82b5-ea3166b4bf0d",
+      "a": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "134305c2-4617-4026-b084-6efa46ffdefc": {
+      "id": "134305c2-4617-4026-b084-6efa46ffdefc",
+      "a": {
+        "device_id": "1bc33754-4a06-4df7-b8cc-992181d7e6a7",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "2dbdac48-618d-4225-b350-aa869b0a54d2": {
+      "id": "2dbdac48-618d-4225-b350-aa869b0a54d2",
+      "a": {
+        "device_id": "c6e1c43e-f78f-4b3d-88f6-4ec306eab8f2",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "8a6b7dcd-fda9-4075-b9ad-3c302eada130": {
+      "id": "8a6b7dcd-fda9-4075-b9ad-3c302eada130",
+      "a": {
+        "device_id": "e88595d8-817b-49a2-a2c2-5403826eccb2",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "0ec97961-0077-473b-96b9-4ffdf2073043": {
+      "id": "0ec97961-0077-473b-96b9-4ffdf2073043",
+      "a": {
+        "device_id": "dc4ec196-0bef-4026-8731-50f0afeec762",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "23aef5e9-4aa8-42d3-91bf-bbfce3ca8bcc": {
+      "id": "23aef5e9-4aa8-42d3-91bf-bbfce3ca8bcc",
+      "a": {
+        "device_id": "8357bf65-b996-425e-b9c8-27490f0bf080",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "2e1ff1ac-e965-4135-99ef-9329c9c06c8e": {
+      "id": "2e1ff1ac-e965-4135-99ef-9329c9c06c8e",
+      "a": {
+        "device_id": "9eba1127-cb6f-486d-803d-4adb313eeeda",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "23cbe956-4f64-48b0-b048-82dc0c03768b",
+        "interface": "FastEthernet0/6"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "9a5c0317-b5b6-4206-b8e6-b6606f903ec5": {
+      "id": "9a5c0317-b5b6-4206-b8e6-b6606f903ec5",
+      "a": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "d644c7c0-fdbc-4522-bf05-24a2887cf94d": {
+      "id": "d644c7c0-fdbc-4522-bf05-24a2887cf94d",
+      "a": {
+        "device_id": "3f1d3397-b3b3-4454-b80e-e1a74483fcbc",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "cd3b9f49-ff27-46d8-91fe-e05befa53858": {
+      "id": "cd3b9f49-ff27-46d8-91fe-e05befa53858",
+      "a": {
+        "device_id": "e4512e84-98c1-409f-a940-280cba919a2d",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "adb7867a-6353-4212-81d9-51df1848aefd": {
+      "id": "adb7867a-6353-4212-81d9-51df1848aefd",
+      "a": {
+        "device_id": "8b66a408-e317-484d-9012-a1564610a8e4",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "5cbce3d3-0576-41e6-af6c-82df023f5498": {
+      "id": "5cbce3d3-0576-41e6-af6c-82df023f5498",
+      "a": {
+        "device_id": "f2e2cb69-ac37-4341-9a6f-a8e02a1bbccf",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "8c0bb617-2a61-4df5-a84f-e4bf91dce452": {
+      "id": "8c0bb617-2a61-4df5-a84f-e4bf91dce452",
+      "a": {
+        "device_id": "11248196-485b-4d16-b24c-1c9acec3506f",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "b909cdcd-5354-47fd-8b84-968530b2af26": {
+      "id": "b909cdcd-5354-47fd-8b84-968530b2af26",
+      "a": {
+        "device_id": "a2db26e5-114c-4f24-b6be-36fc0934193e",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "66cf4a94-9d8f-4de1-860c-63b0a73ee210",
+        "interface": "FastEthernet0/6"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "6e01baa5-d186-4c85-a962-eb7656a7f2de": {
+      "id": "6e01baa5-d186-4c85-a962-eb7656a7f2de",
+      "a": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "255eef1c-7926-4c4c-843e-0c47c2ac272d": {
+      "id": "255eef1c-7926-4c4c-843e-0c47c2ac272d",
+      "a": {
+        "device_id": "7ec970e1-0fc6-4439-9cac-ca05e2fe095b",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "742d477c-0010-47c3-8457-b433e73b3970": {
+      "id": "742d477c-0010-47c3-8457-b433e73b3970",
+      "a": {
+        "device_id": "5290716c-8ed1-492b-b4e6-5314cd275b55",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "627ce0e9-b709-4108-8c9c-54f632240861": {
+      "id": "627ce0e9-b709-4108-8c9c-54f632240861",
+      "a": {
+        "device_id": "6e5bf1fe-3f31-43b9-8070-92e5828f7270",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "8ec5ca46-1bfc-4714-816b-f26158256088": {
+      "id": "8ec5ca46-1bfc-4714-816b-f26158256088",
+      "a": {
+        "device_id": "eb188db5-2f83-48eb-b51b-e6a73594f56e",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "ec9eb8b5-ede4-4123-aa4e-bd68a8113e86": {
+      "id": "ec9eb8b5-ede4-4123-aa4e-bd68a8113e86",
+      "a": {
+        "device_id": "694d13ab-d582-490f-adda-6dfa65760135",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "ce0dbd27-d375-4b97-a955-3948956e1c25": {
+      "id": "ce0dbd27-d375-4b97-a955-3948956e1c25",
+      "a": {
+        "device_id": "7c9dd88c-47f4-424e-baef-225b467c96f0",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "451e6066-bef6-49d1-ba3b-07b66dab132c",
+        "interface": "FastEthernet0/6"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "c0186b1a-8541-4aaa-912c-ef7f28b27498": {
+      "id": "c0186b1a-8541-4aaa-912c-ef7f28b27498",
+      "a": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "488bd45b-34cd-4c75-b561-ea2745053d3d": {
+      "id": "488bd45b-34cd-4c75-b561-ea2745053d3d",
+      "a": {
+        "device_id": "75c3a7d2-380a-4468-8a9f-4bc12f9228cf",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "816852c4-c53a-4e4f-bad2-cf5c88ad47c7": {
+      "id": "816852c4-c53a-4e4f-bad2-cf5c88ad47c7",
+      "a": {
+        "device_id": "0fa97fe8-5b79-4c94-be16-c8309dd731b1",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "7f9347b4-22ec-414a-a062-46f559b40eac": {
+      "id": "7f9347b4-22ec-414a-a062-46f559b40eac",
+      "a": {
+        "device_id": "2f7ae068-1d1a-4500-8a4a-1ea5cfdc224a",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "01788531-06ed-40ca-af42-801f1657ae20": {
+      "id": "01788531-06ed-40ca-af42-801f1657ae20",
+      "a": {
+        "device_id": "bf908ebd-b32a-44cc-9c19-32c7720ad6f3",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "52d40317-ef34-4747-aafe-eebad4bd33d6": {
+      "id": "52d40317-ef34-4747-aafe-eebad4bd33d6",
+      "a": {
+        "device_id": "c4fff8ce-b509-4a70-baa1-f3af108b8332",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "2544a920-e2e3-4cce-87a9-9a1f7e3a0050": {
+      "id": "2544a920-e2e3-4cce-87a9-9a1f7e3a0050",
+      "a": {
+        "device_id": "ee2ef7a5-d163-452a-8c6b-640a06c5602b",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "d98ae21c-cedd-4d1a-9252-248c8b6002f1",
+        "interface": "FastEthernet0/6"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "5ef91b3a-b06f-48c5-80fa-6cf9572bca45": {
+      "id": "5ef91b3a-b06f-48c5-80fa-6cf9572bca45",
+      "a": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "86a087fa-43a9-4d61-bd1c-ed2664294a6c": {
+      "id": "86a087fa-43a9-4d61-bd1c-ed2664294a6c",
+      "a": {
+        "device_id": "973cadbf-5a8b-41d9-939b-ddca94d78200",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "fb33d74f-8d6a-44f4-a53e-c66c1ac89827": {
+      "id": "fb33d74f-8d6a-44f4-a53e-c66c1ac89827",
+      "a": {
+        "device_id": "bcbe057f-de7b-4719-8162-23d3a5c6e92d",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "8b4d2da8-d6a4-4ec4-8ec9-109b81129b58": {
+      "id": "8b4d2da8-d6a4-4ec4-8ec9-109b81129b58",
+      "a": {
+        "device_id": "f728f5e7-222b-4ec6-a0f9-0e91ff2e2de1",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "3ba37fbb-481c-44b1-9377-7eff6c9d3ebf": {
+      "id": "3ba37fbb-481c-44b1-9377-7eff6c9d3ebf",
+      "a": {
+        "device_id": "49371025-4727-4404-b257-f879035cbff6",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "d14fcb57-0d6e-496a-b2e9-53df4d713e20": {
+      "id": "d14fcb57-0d6e-496a-b2e9-53df4d713e20",
+      "a": {
+        "device_id": "27c577ff-d606-4b57-9729-294c4f4e3914",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "6e3952a7-6c6c-4bc8-853f-e27aa0d9f462": {
+      "id": "6e3952a7-6c6c-4bc8-853f-e27aa0d9f462",
+      "a": {
+        "device_id": "03150c36-bf53-4270-94f4-54c9ffdb47e9",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "3cc4b2b4-2f1d-4ea0-86a8-6a58c1d49199",
+        "interface": "FastEthernet0/6"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "ab5a6863-d6fc-4af5-b071-6ee885cb008a": {
+      "id": "ab5a6863-d6fc-4af5-b071-6ee885cb008a",
+      "a": {
+        "device_id": "6e84c084-8899-4336-898e-5da210bc7193",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/6"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "9d64cf9d-0d99-4f80-8b9d-626a1736e5cb": {
+      "id": "9d64cf9d-0d99-4f80-8b9d-626a1736e5cb",
+      "a": {
+        "device_id": "b4e064d2-d272-4a67-87ba-e6cf118987a1",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "6e84c084-8899-4336-898e-5da210bc7193",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "8290c3ba-341f-405e-a433-1c0d8c94dd73": {
+      "id": "8290c3ba-341f-405e-a433-1c0d8c94dd73",
+      "a": {
+        "device_id": "e0ae898f-6f9c-413d-9838-c50d8a5f8880",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "6e84c084-8899-4336-898e-5da210bc7193",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "8d3e0476-74a9-4587-9073-83784cbc3a1b": {
+      "id": "8d3e0476-74a9-4587-9073-83784cbc3a1b",
+      "a": {
+        "device_id": "4cb7f577-4983-4135-9647-4fd61ac832fe",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "6e84c084-8899-4336-898e-5da210bc7193",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "82cf015f-c48c-4252-a3a7-a915c87c47b3": {
+      "id": "82cf015f-c48c-4252-a3a7-a915c87c47b3",
+      "a": {
+        "device_id": "956926f3-bf7b-4806-a7e3-bf1aef3770f0",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "6e84c084-8899-4336-898e-5da210bc7193",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "c2e8c9a2-9258-4bb2-948c-5a10fb7d9602": {
+      "id": "c2e8c9a2-9258-4bb2-948c-5a10fb7d9602",
+      "a": {
+        "device_id": "5ca10e24-cb0d-4d0b-b7da-13fff4d336d0",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "6e84c084-8899-4336-898e-5da210bc7193",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "65290d3e-f690-4630-8b25-f06c4dbfe24f": {
+      "id": "65290d3e-f690-4630-8b25-f06c4dbfe24f",
+      "a": {
+        "device_id": "743a1b26-8632-408f-9c90-11a292b4611a",
+        "interface": "GigabitEthernet0/1"
+      },
+      "b": {
+        "device_id": "df53a14b-8490-46c9-9905-1f2b54b95aeb",
+        "interface": "FastEthernet0/7"
+      },
+      "cable": "copper_crossover",
+      "dce_end": null
+    },
+    "58a52f51-1a45-4297-96d9-1e115acddfe4": {
+      "id": "58a52f51-1a45-4297-96d9-1e115acddfe4",
+      "a": {
+        "device_id": "8caf2e5f-0d6c-4053-9dc4-7ccf0b46a95d",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "743a1b26-8632-408f-9c90-11a292b4611a",
+        "interface": "FastEthernet0/1"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "de9acf5e-1414-4513-8032-725183472aa4": {
+      "id": "de9acf5e-1414-4513-8032-725183472aa4",
+      "a": {
+        "device_id": "debb71d5-ee19-45f7-a4f3-b6c90672c614",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "743a1b26-8632-408f-9c90-11a292b4611a",
+        "interface": "FastEthernet0/2"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "7d0c3a8d-fe83-43ff-bffe-81a39bd3c3a1": {
+      "id": "7d0c3a8d-fe83-43ff-bffe-81a39bd3c3a1",
+      "a": {
+        "device_id": "4c378880-04f7-40d5-a97b-c9583fc1bcd8",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "743a1b26-8632-408f-9c90-11a292b4611a",
+        "interface": "FastEthernet0/3"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "9f4d1956-b5f9-408b-bde3-c12c22dd67d1": {
+      "id": "9f4d1956-b5f9-408b-bde3-c12c22dd67d1",
+      "a": {
+        "device_id": "57801fa7-e233-4515-905d-9639915f8fab",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "743a1b26-8632-408f-9c90-11a292b4611a",
+        "interface": "FastEthernet0/4"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    },
+    "87f204b2-ce43-4633-98de-38d4b638b769": {
+      "id": "87f204b2-ce43-4633-98de-38d4b638b769",
+      "a": {
+        "device_id": "de39f095-b414-4313-848e-889f23c6569e",
+        "interface": "FastEthernet0"
+      },
+      "b": {
+        "device_id": "743a1b26-8632-408f-9c90-11a292b4611a",
+        "interface": "FastEthernet0/5"
+      },
+      "cable": "copper_straight",
+      "dce_end": null
+    }
+  },
+  "vlans": {
+    "10": {
+      "id": 10,
+      "name": "OGRENCI"
+    },
+    "20": {
+      "id": 20,
+      "name": "PERSONEL"
+    },
+    "30": {
+      "id": 30,
+      "name": "SUNUCU"
+    }
+  },
+  "address_plans": [],
+  "metadata": {
+    "description": null,
+    "author": null,
+    "source": "user"
+  }
+}

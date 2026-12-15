@@ -1,0 +1,36 @@
+# Cisco Catalyst 3560-24PS (layer 3 switch)
+schema: 1
+id: cisco.catalyst.3560-24ps
+version: 1
+manufacturer: Cisco
+model: 3560-24PS
+display_name: Cisco Catalyst 3560-24PS
+category: switch
+config_kind: switch
+hostname_prefix: Switch
+ios:
+  family: "12.2"
+  version: 12.2(37)SE1
+  image: c3560-advipservicesk9-mz.122-37.SE1.bin
+  verified: false
+default_admin_up: true
+features:
+  - switchport
+  - vlan_database
+  - trunk_encapsulation_command
+  - svi_management
+  - ip_routing
+  - static_routing
+  - hsrp
+  - ospf
+  - eigrp
+ports:
+  - {type: FastEthernet, numbers: "0/1-24", medium: copper, speed_mbps: 100}
+  # Uplinks are SFP slots on real hardware; Packet Tracer exposes them as copper ports.
+  # Confirm in Packet Tracer before relying on the medium.
+  - {type: GigabitEthernet, numbers: "0/1-2", medium: copper, speed_mbps: 1000}
+virtual_interfaces:
+  - {name: Vlan1, kind: svi}
+sources:
+  - Cisco Catalyst 3560 data sheet (24 x 10/100 PoE + 2 SFP)
+  - Packet Tracer 3560-24PS model; IOS image to be confirmed with `show version`

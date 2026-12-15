@@ -1,0 +1,25 @@
+# Cisco Catalyst 2960-24TT (layer 2 access switch)
+schema: 1
+id: cisco.catalyst.2960-24tt
+version: 1
+manufacturer: Cisco
+model: 2960-24TT
+display_name: Cisco Catalyst 2960-24TT
+category: switch
+config_kind: switch
+hostname_prefix: Switch
+ios:
+  family: "15"
+  version: 15.0(2)SE4
+  image: c2960-lanbasek9-mz.150-2.SE4.bin
+  verified: false
+default_admin_up: true
+features: [switchport, vlan_database, svi_management]
+ports:
+  - {type: FastEthernet, numbers: "0/1-24", medium: copper, speed_mbps: 100}
+  - {type: GigabitEthernet, numbers: "0/1-2", medium: copper, speed_mbps: 1000}
+virtual_interfaces:
+  - {name: Vlan1, kind: svi}
+sources:
+  - Cisco Catalyst 2960 data sheet (24 x 10/100 + 2 x 10/100/1000)
+  - Packet Tracer 2960-24TT model; IOS image to be confirmed with `show version`

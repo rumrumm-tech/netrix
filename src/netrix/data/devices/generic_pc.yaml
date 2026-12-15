@@ -1,0 +1,15 @@
+schema: 1
+id: generic.pc
+version: 1
+manufacturer: Generic
+model: PC
+display_name: PC
+category: end_device
+config_kind: host
+hostname_prefix: PC
+default_admin_up: true
+features: [host_ip_settings]
+ports:
+  - {type: FastEthernet, numbers: "0", medium: copper, speed_mbps: 100}
+sources:
+  - Packet Tracer generic PC model (single FastEthernet0 port)

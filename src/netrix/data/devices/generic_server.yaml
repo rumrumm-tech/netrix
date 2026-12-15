@@ -1,0 +1,15 @@
+schema: 1
+id: generic.server
+version: 1
+manufacturer: Generic
+model: Server
+display_name: Generic Server
+category: server
+config_kind: host
+hostname_prefix: Server
+default_admin_up: true
+features: [host_ip_settings]
+ports:
+  - {type: FastEthernet, numbers: "0", medium: copper, speed_mbps: 100}
+sources:
+  - Packet Tracer generic Server model (single FastEthernet0 port)

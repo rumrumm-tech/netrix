@@ -1,0 +1,27 @@
+# Cisco 2911 Integrated Services Router
+schema: 1
+id: cisco.isr.2911
+version: 1
+manufacturer: Cisco
+model: "2911"
+display_name: Cisco 2911
+category: router
+config_kind: router
+hostname_prefix: Router
+ios:
+  family: "15"
+  version: 15.1(4)M4
+  image: c2900-universalk9-mz.SPA.151-4.M4.bin
+  verified: false
+default_admin_up: false
+features: [ip_routing, static_routing, subinterface_dot1q, serial_clocking, hsrp, ospf, eigrp]
+ports:
+  - {type: GigabitEthernet, numbers: "0/0-2", medium: copper, speed_mbps: 1000}
+slots:
+  - {name: "0/0", accepts: [HWIC-2T]}
+  - {name: "0/1", accepts: [HWIC-2T]}
+  - {name: "0/2", accepts: [HWIC-2T]}
+  - {name: "0/3", accepts: [HWIC-2T]}
+sources:
+  - Cisco 2900 Series ISR data sheet (3 onboard GE ports, 4 EHWIC slots)
+  - Packet Tracer 2911 model; IOS image to be confirmed with `show version`

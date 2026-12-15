@@ -1,0 +1,16 @@
+schema: 1
+id: generic.access-point
+version: 1
+manufacturer: Generic
+model: AccessPoint
+display_name: Access Point
+category: wireless
+config_kind: access_point
+hostname_prefix: AP
+default_admin_up: true
+features: [wireless_ap]
+ports:
+  - {names: ["Port 0"], medium: copper, speed_mbps: 100}
+  - {names: ["Port 1"], medium: wireless, speed_mbps: 54}
+sources:
+  - Packet Tracer AccessPoint-PT model (Ethernet Port 0, radio Port 1)

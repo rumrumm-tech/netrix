@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication
 from netrix import APP_ID, APP_NAME, __version__
 from netrix.app.logging_setup import configure_logging
 from netrix.app.settings import SettingsStore
+from netrix.core.library import DeviceRegistry
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.main_window import MainWindow
 from netrix.gui.theme.dark import apply_dark_theme
@@ -32,7 +33,7 @@ def run(argv: Sequence[str]) -> int:
     languages = LanguageManager(app)
     languages.set_language(settings.language)
 
-    window = MainWindow(settings, store, languages)
+    window = MainWindow(settings, store, languages, DeviceRegistry.builtin())
     window.show()
     log.info("started", extra={"version": __version__, "platform": sys.platform})
     return app.exec()

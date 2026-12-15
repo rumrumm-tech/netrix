@@ -1,0 +1,15 @@
+schema: 1
+id: generic.laptop
+version: 1
+manufacturer: Generic
+model: Laptop
+display_name: Laptop
+category: end_device
+config_kind: host
+hostname_prefix: Laptop
+default_admin_up: true
+features: [host_ip_settings]
+ports:
+  - {type: FastEthernet, numbers: "0", medium: copper, speed_mbps: 100}
+sources:
+  - Packet Tracer generic Laptop model (single FastEthernet0 port)

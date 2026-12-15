@@ -1,0 +1,25 @@
+# Cisco 1941 Integrated Services Router
+schema: 1
+id: cisco.isr.1941
+version: 1
+manufacturer: Cisco
+model: "1941"
+display_name: Cisco 1941
+category: router
+config_kind: router
+hostname_prefix: Router
+ios:
+  family: "15"
+  version: 15.1(4)M4
+  image: c1900-universalk9-mz.SPA.151-4.M4.bin
+  verified: false
+default_admin_up: false
+features: [ip_routing, static_routing, subinterface_dot1q, serial_clocking, hsrp, ospf, eigrp]
+ports:
+  - {type: GigabitEthernet, numbers: "0/0-1", medium: copper, speed_mbps: 1000}
+slots:
+  - {name: "0/0", accepts: [HWIC-2T]}
+  - {name: "0/1", accepts: [HWIC-2T]}
+sources:
+  - Cisco 1900 Series ISR data sheet (2 onboard GE ports, 2 EHWIC slots)
+  - Packet Tracer 1941 model; IOS image to be confirmed with `show version`

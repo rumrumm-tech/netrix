@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from netrix import APP_NAME, TAGLINE, __version__
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
+from netrix.core.library import DeviceRegistry
 from netrix.gui.canvas.view import TopologyScene, TopologyView
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.panels.library import DeviceLibraryPanel
@@ -33,12 +34,14 @@ class MainWindow(QMainWindow):
         settings: Settings,
         store: SettingsStore,
         languages: LanguageManager,
+        registry: DeviceRegistry,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.settings = settings
         self._store = store
         self._languages = languages
+        self.registry = registry
         self.setObjectName("mainWindow")
         self.resize(1400, 860)
 
@@ -46,7 +49,7 @@ class MainWindow(QMainWindow):
         self.view = TopologyView(self.scene, self)
         self.setCentralWidget(self.view)
 
-        self.library_panel = DeviceLibraryPanel(self)
+        self.library_panel = DeviceLibraryPanel(registry, self)
         self.properties_panel = PropertiesPanel(self)
         self.output_panel = OutputPanel(self)
         self.library_dock = self._dock("libraryDock", self.library_panel,

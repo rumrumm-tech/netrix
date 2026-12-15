@@ -1,0 +1,8 @@
+schema: 1
+id: HWIC-2T
+version: 1
+description: 2-port synchronous serial WAN interface card
+ports:
+  - {type: Serial, numbers: "0-1", medium: serial, speed_mbps: 2.048}
+sources:
+  - Cisco HWIC-2T data sheet (2 serial ports, up to 8 Mbps; 2.048 Mbps typical clock)

@@ -2,6 +2,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
+from netrix.core.library import DeviceRegistry
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.main_window import MainWindow
 
@@ -14,7 +15,7 @@ def window(qtbot, tmp_path):
     settings = Settings()
     languages = LanguageManager(QApplication.instance())
     languages.set_language(settings.language)
-    win = MainWindow(settings, store, languages)
+    win = MainWindow(settings, store, languages, DeviceRegistry.builtin())
     qtbot.addWidget(win)
     win.show()
     yield win
@@ -60,3 +61,13 @@ def test_unimplemented_features_are_disabled(window):
     for action in (window.act_new, window.act_open, window.act_save, window.act_import,
                    window.act_export, window.act_analyze, window.act_generate):
         assert not action.isEnabled()
+
+
+def test_library_lists_every_device_model(window):
+    tree = window.library_panel.tree
+    names = [tree.topLevelItem(i).child(j).text(0)
+             for i in range(tree.topLevelItemCount())
+             for j in range(tree.topLevelItem(i).childCount())]
+    assert len(names) == 8
+    assert "Cisco 2911" in names
+    assert "Cisco Catalyst 3560-24PS" in names
