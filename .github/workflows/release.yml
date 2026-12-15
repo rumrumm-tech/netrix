@@ -78,4 +78,11 @@ jobs:
         run: |
           notes="docs/releases/${GITHUB_REF_NAME}.md"
           if [ -f "$notes" ]; then args=(--notes-file "$notes"); else args=(--generate-notes); fi
-          gh release create "$GITHUB_REF_NAME" files/* --title "Netrix ${GITHUB_REF_NAME#v}" "${args[@]}"
+          title="Netrix ${GITHUB_REF_NAME#v}"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # The release was created by hand on GitHub (which also made the tag): fill it in.
+            gh release upload "$GITHUB_REF_NAME" files/* --clobber
+            if [ -f "$notes" ]; then gh release edit "$GITHUB_REF_NAME" --title "$title" --notes-file "$notes"; fi
+          else
+            gh release create "$GITHUB_REF_NAME" files/* --title "$title" "${args[@]}"
+          fi
