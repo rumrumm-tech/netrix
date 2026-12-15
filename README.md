@@ -7,9 +7,9 @@ bir masaüstü uygulamasıdır (Windows ve Linux). Netrix is an open-source desk
 designing and analysing network topologies and generating Cisco IOS configurations.
 
 > **Durum / Status:** v0.1 (ilk önizleme sürümü). Tasarım, doğrulama, CLI üretimi, VLAN,
-> yönlendirme benzetimi ve dışa aktarma çalışıyor; içe aktarma özellikleri henüz yok.
-> v0.1 preview: design, validation, CLI generation, VLANs, routing simulation and export work;
-> import features are not available yet.
+> yönlendirme benzetimi, dışa aktarma ve running-config içe aktarma çalışıyor.
+> v0.1 preview: design, validation, CLI generation, VLANs, routing simulation, export and
+> running-config import work.
 
 ## İndirme / Download
 
@@ -30,6 +30,8 @@ Windows installer, a portable Windows zip, a Debian package and a Linux zip.
 - Cisco IOS 15 CLI üretimi (Eğitim modunda Türkçe açıklamalı)
 - VLAN, trunk, router-on-a-stick, Katman 3 switch (SVI), statik rota ve OSPF
 - Yönlendirme tablosu (F7), ping benzetimi ve erişim matrisi
+- İçe aktarma: `show running-config` çıktısından cihaz oluşturma/güncelleme (dosyadan ya da
+  yapıştırarak); model, arayüz adlarından tanınır
 - Dışa aktarma: PNG/SVG topoloji görüntüsü, yapılandırma paketi (ZIP), HTML/PDF rapor,
   CSV adres tablosu
 - Türkçe ve İngilizce arayüz

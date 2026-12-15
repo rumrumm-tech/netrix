@@ -37,6 +37,7 @@ def command_name(code: str | None) -> str:
         "add_static_route": QCoreApplication.translate("Messages", "Add Static Route"),
         "remove_static_route": QCoreApplication.translate("Messages", "Delete Static Route"),
         "set_ospf": QCoreApplication.translate("Messages", "Change OSPF"),
+        "import_running_config": QCoreApplication.translate("Messages", "Import Configuration"),
     }
     return names.get(code or "", code or "")
 
@@ -81,6 +82,15 @@ def error_text(error: CommandError) -> str:
         "not_removable": QCoreApplication.translate(
             "Messages", "%1 %2 is part of the device and cannot be deleted."
         ),
+        "import_empty": QCoreApplication.translate(
+            "Messages", "No IOS configuration was found in the text."
+        ),
+        "import_unknown_model": QCoreApplication.translate(
+            "Messages", "Could not tell the model of %1 from its interfaces; choose the model."
+        ),
+        "import_invalid": QCoreApplication.translate(
+            "Messages", "The configuration could not be applied: %1"
+        ),
     }
     args = {
         "hostname_taken": [p.get("hostname")],
@@ -100,6 +110,8 @@ def error_text(error: CommandError) -> str:
         "vlan_in_use": [p.get("device"), p.get("vlan")],
         "not_removable": [p.get("device"), p.get("interface")],
         "route_exists": [p.get("device"), p.get("network")],
+        "import_unknown_model": [p.get("hostname")],
+        "import_invalid": [p.get("reason")],
     }
     text = texts.get(
         error.code,

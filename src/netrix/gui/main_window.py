@@ -27,7 +27,15 @@ from PySide6.QtWidgets import (
 )
 
 from netrix import APP_NAME, TAGLINE, __version__
-from netrix.app.commands import AddDevice, Command, CommandError, Connect, RemoveSelection
+from netrix.app.cli_import import ImportPlan, ImportRunningConfig, plan_import
+from netrix.app.commands import (
+    AddDevice,
+    Command,
+    CommandError,
+    Connect,
+    Context,
+    RemoveSelection,
+)
 from netrix.app.commands import MoveDevices as MoveDevicesCommand
 from netrix.app.project_service import ProjectService
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
@@ -51,11 +59,13 @@ from netrix.gui.analysis_text import matrix_text, ping_text, routing_table_text
 from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
+from netrix.gui.dialogs.cli_import import CliImportDialog
 from netrix.gui.dialogs.ping import PingDialog
 from netrix.gui.dialogs.routing import RoutingDialog
 from netrix.gui.explain import render_config
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.icons import app_icon, icon_path
+from netrix.gui.import_text import import_report
 from netrix.gui.messages import cable_name, cable_reason, cabling_error, command_name, error_text
 from netrix.gui.panels.library import DeviceLibraryPanel
 from netrix.gui.panels.output import OutputPanel
@@ -162,8 +172,9 @@ class MainWindow(QMainWindow):
         self.act_open = self._action(sp.SP_DialogOpenButton, keys.Open)
         self.act_save = self._action(sp.SP_DialogSaveButton, keys.Save)
         self.act_save_as = self._action(None, keys.SaveAs)
-        # Not implemented yet: disabled so the UI never claims a feature it lacks.
-        self.act_import = self._action(sp.SP_ArrowDown, enabled=False)
+        self.act_import = self._action(sp.SP_ArrowDown)
+        self.act_import_files = self._action(None, "Ctrl+I")
+        self.act_import_paste = self._action(None, "Ctrl+Shift+I")
         self.act_export = self._action(sp.SP_ArrowUp)
         self.act_export_png = self._action(None, "Ctrl+E")
         self.act_export_svg = self._action(None)
@@ -219,6 +230,9 @@ class MainWindow(QMainWindow):
         self.menu_export.addActions([self.act_export_html, self.act_export_pdf,
                                      self.act_export_csv])
         self.act_export.setMenu(self.menu_export)
+        self.menu_import = QMenu(self)
+        self.menu_import.addActions([self.act_import_files, self.act_import_paste])
+        self.act_import.setMenu(self.menu_import)
         self.menu_file.addActions([self.act_import, self.act_export])
         self.menu_file.addSeparator()
         self.menu_file.addAction(self.act_quit)
@@ -253,9 +267,10 @@ class MainWindow(QMainWindow):
         self.toolbar.addActions([self.act_new, self.act_open, self.act_save])
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_import, self.act_export])
-        export_button = self.toolbar.widgetForAction(self.act_export)
-        if isinstance(export_button, QToolButton):
-            export_button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        for action in (self.act_import, self.act_export):
+            button = self.toolbar.widgetForAction(action)
+            if isinstance(button, QToolButton):
+                button.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         self.toolbar.addSeparator()
         self.toolbar.addActions([self.act_undo, self.act_redo])
         self.toolbar.addSeparator()
@@ -299,6 +314,8 @@ class MainWindow(QMainWindow):
         self.act_matrix.triggered.connect(self.reachability_matrix)
         self.properties_panel.routing_requested.connect(self.open_routing_dialog)
         self.output_panel.finding_activated.connect(self.focus_device)
+        self.act_import_files.triggered.connect(self.import_config_files)
+        self.act_import_paste.triggered.connect(self.paste_config)
         for action, kind in ((self.act_export_png, "png"), (self.act_export_svg, "svg"),
                              (self.act_export_configs, "zip"), (self.act_export_html, "html"),
                              (self.act_export_pdf, "pdf"), (self.act_export_csv, "csv")):
@@ -587,6 +604,76 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(self.tr("Saved: %1").replace("%1", name),
                                      STATUS_TIMEOUT_MS)
 
+    # --- import ---------------------------------------------------------------------------
+
+    MAX_IMPORT_BYTES = 2_000_000
+
+    def ask_import_files(self) -> list[Path]:
+        """Ask which configuration files to import (tests replace this)."""
+        names, _ = QFileDialog.getOpenFileNames(
+            self, self.tr("Import Running Configuration"), "",
+            self.tr("Configuration files (*.txt *.cfg *.conf *.log);;All files (*)"))
+        return [Path(name) for name in names]
+
+    def ask_pasted_config(self) -> tuple[str, str | None] | None:
+        """Show the paste dialog; returns (text, model or None) (tests replace this)."""
+        dialog = CliImportDialog(self.registry, self)
+        if dialog.exec() != CliImportDialog.DialogCode.Accepted:
+            return None
+        return dialog.text(), dialog.model_ref()
+
+    def import_config_files(self) -> None:
+        sources: list[tuple[str, str]] = []
+        for path in self.ask_import_files():
+            try:
+                if path.stat().st_size > self.MAX_IMPORT_BYTES:
+                    raise OSError(self.tr("The file is too large."))
+                text = path.read_bytes().decode("utf-8", errors="replace")
+            except OSError as exc:
+                QMessageBox.warning(self, APP_NAME, self.tr("The file could not be read.")
+                                    + "\n\n" + str(exc))
+                continue
+            sources.append((path.name, text))
+        if sources:
+            self.import_configs(sources)
+
+    def paste_config(self) -> None:
+        answer = self.ask_pasted_config()
+        if answer is not None and answer[0].strip():
+            self.import_configs([(self.tr("Pasted text"), answer[0])], answer[1])
+
+    def _free_position(self, index: int) -> Point:
+        devices = self.service.project.devices.values()
+        if not devices:
+            return Point(x=snap(index * 180.0), y=0)
+        right = max(d.position.x for d in devices)
+        top = min(d.position.y for d in devices)
+        return Point(x=snap(right + 180.0 * (index + 1)), y=snap(top))
+
+    def import_configs(self, sources: list[tuple[str, str]], model_ref: str | None = None
+                       ) -> list[ImportPlan]:
+        """Import each text as one undoable step and show a report."""
+        results: list[tuple[str, ImportPlan | str]] = []
+        plans: list[ImportPlan] = []
+        created = 0
+        for name, text in sources:
+            position = self._free_position(created)
+            try:
+                plan = plan_import(Context(self.service.project, self.registry), text, position,
+                                   model_ref=model_ref)
+                self.service.execute(ImportRunningConfig(text, position, model_ref,
+                                                         plan.device_id))
+            except CommandError as exc:
+                results.append((name, error_text(exc)))
+                continue
+            created += plan.created
+            plans.append(plan)
+            results.append((name, plan))
+        self._show_analysis(import_report(results, self.registry))
+        if plans:
+            self.focus_device(plans[-1].device_id)
+        return plans
+
     # --- export ---------------------------------------------------------------------------
 
     def ask_export_path(self, kind: str) -> Path | None:
@@ -829,7 +916,9 @@ class MainWindow(QMainWindow):
         texts = {
             self.act_new: self.tr("&New Project"), self.act_open: self.tr("&Open Project…"),
             self.act_save: self.tr("&Save Project"), self.act_save_as: self.tr("Save &As…"),
-            self.act_import: self.tr("&Import…"), self.act_export: self.tr("&Export"),
+            self.act_import: self.tr("&Import"), self.act_export: self.tr("&Export"),
+            self.act_import_files: self.tr("Running Configuration from &Files…"),
+            self.act_import_paste: self.tr("&Paste Running Configuration…"),
             self.act_export_png: self.tr("Topology Image (&PNG)…"),
             self.act_export_svg: self.tr("Topology Image (&SVG)…"),
             self.act_export_configs: self.tr("&Configuration Bundle (ZIP)…"),

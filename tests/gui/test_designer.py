@@ -518,3 +518,38 @@ def test_report_escapes_user_text(window, tmp_path):
     assert window.export("html")
     html = (tmp_path / "r.html").read_text(encoding="utf-8")
     assert "<script>" not in html and "&lt;script&gt;" in html
+
+
+def test_import_running_config_files_and_paste(window, tmp_path):
+    router = tmp_path / "R1.txt"
+    router.write_text("hostname R1\ninterface GigabitEthernet0/0\n ip address 192.168.1.1 "
+                      "255.255.255.0\n no shutdown\nline vty 0 4\n password cisco\n",
+                      encoding="utf-8")
+    switch = tmp_path / "SW1.txt"
+    switch.write_text("hostname SW1\nvlan 10\n name Ogrenci\ninterface FastEthernet0/1\n"
+                      " switchport mode access\n switchport access vlan 10\n", encoding="utf-8")
+    window.ask_import_files = lambda: [router, switch]
+    window.import_config_files()
+    names = {d.hostname: d for d in window.service.project.devices.values()}
+    assert set(names) == {"R1", "SW1"}
+    assert names["SW1"].model_ref == "cisco.catalyst.2960-24tt"
+    assert names["R1"].position != names["SW1"].position
+    report = window.output_panel.analysis_view.toPlainText()
+    assert "R1 (Cisco 1941) oluşturuldu." in report and "cisco" not in report.split("vty")[-1]
+    assert 10 in window.service.project.vlans
+    # Pasting an update for R1 changes the existing device; undo restores it.
+    window.ask_pasted_config = lambda: ("hostname R1\ninterface Gi0/0\n shutdown\n", None)
+    window.paste_config()
+    assert not window.service.project.devices[names["R1"].id].interfaces[
+        "GigabitEthernet0/0"].admin_up
+    assert "güncellendi" in window.output_panel.analysis_view.toPlainText()
+    window.undo()
+    assert window.service.project.devices[names["R1"].id].interfaces[
+        "GigabitEthernet0/0"].admin_up
+
+
+def test_import_reports_unreadable_text(window):
+    window.ask_pasted_config = lambda: ("merhaba dünya", None)
+    window.paste_config()
+    assert not window.service.project.devices
+    assert "IOS" in window.output_panel.analysis_view.toPlainText()

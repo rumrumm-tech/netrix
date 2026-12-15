@@ -58,11 +58,10 @@ def test_zoom_is_clamped(window):
     assert window.zoom_label.text() == "Yakınlaştırma: %100"
 
 
-def test_unimplemented_features_are_disabled(window):
-    for action in (window.act_import,):
-        assert not action.isEnabled()
+def test_main_actions_are_enabled(window):
     for action in (window.act_new, window.act_open, window.act_save, window.act_connect,
-                   window.act_analyze, window.act_generate, window.act_export):
+                   window.act_analyze, window.act_generate, window.act_export,
+                   window.act_import):
         assert action.isEnabled()
 
 
