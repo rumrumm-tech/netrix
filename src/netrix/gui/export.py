@@ -23,7 +23,7 @@ from PySide6.QtGui import (
 from PySide6.QtSvg import QSvgGenerator
 
 from netrix import APP_NAME, __version__
-from netrix.core.analysis.routing import Network
+from netrix.core.analysis.dhcp import simulate
 from netrix.core.config import ConfigGenerator, GenerationError
 from netrix.core.config.generator import natural_key
 from netrix.core.export.files import safe_file_name, write_csv, write_zip
@@ -205,6 +205,9 @@ class ExportTexts(QObject):
                 .replace("%1", hostname).replace("%2", address or "-")
                 .replace("%3", gateway or "-"))
 
+    def dhcp_host_line(self, hostname: str) -> str:
+        return self.tr("  %1: automatic (DHCP)").replace("%1", hostname)
+
     def summary(self, project: Project, findings: list[Finding]) -> list[tuple[str, str]]:
         counts = summarize(findings)
         return [
@@ -252,6 +255,9 @@ def host_lines(project: Project, texts: ExportTexts) -> list[str]:
             continue
         addresses = [str(i.ipv4) for i in device.interfaces.values() if i.ipv4 is not None]
         gateway = device.config.default_gateway
+        if device.config.dhcp:
+            lines.append(texts.dhcp_host_line(device.hostname))
+            continue
         lines.append(texts.host_line(device.hostname, ", ".join(addresses),
                                      str(gateway) if gateway else ""))
     return lines
@@ -304,7 +310,7 @@ def report_context(project: Project, registry: DeviceRegistry, generator: Config
                                     severity_name(finding.severity),
                                     device.hostname if device else "", finding.interface or "",
                                     problem, suggestion))
-    network = Network(project)
+    network = simulate(project)
     routed = sorted((d for d in project.devices.values() if d.config.kind in {"router", "switch"}
                      and (d.config.kind == "router" or getattr(d.config, "ip_routing", False))),
                     key=lambda d: natural_key(d.hostname))

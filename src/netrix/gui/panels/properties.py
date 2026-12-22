@@ -39,6 +39,7 @@ from netrix.app.commands import (
     RemoveInterface,
     RenameDevice,
     SetDefaultGateway,
+    SetHostDhcp,
     SetInterfaceDescription,
     SetInterfaceIPv4,
     SetInterfaceState,
@@ -50,12 +51,13 @@ from netrix.core.analysis.addressing import (
     parse_address,
     parse_interface_address,
 )
+from netrix.core.analysis.dhcp import simulate
 from netrix.core.analysis.vlans import VlanListError, parse_vlan_list
 from netrix.core.config import vlan_ranges
 from netrix.core.config.generator import natural_key
 from netrix.core.library import DeviceRegistry
 from netrix.core.library.schema import Feature
-from netrix.core.model import Device, Link, Project, Switchport
+from netrix.core.model import Device, HostConfig, Link, Project, Switchport
 from netrix.core.model.interface import Interface, InterfaceKind, Medium
 from netrix.core.model.text import suggest_hostname
 from netrix.gui.canvas.items import short_name
@@ -69,6 +71,7 @@ class PropertiesPanel(QWidget):
     command_requested = Signal(object)  # Command
     input_error = Signal(str)
     routing_requested = Signal(object)  # device id
+    services_requested = Signal(object)  # device id
 
     def __init__(self, registry: DeviceRegistry, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -116,6 +119,7 @@ class PropertiesPanel(QWidget):
         for row in ((self.model_label,), (self.hostname_row_label, self.hostname_edit),
                     (self.gateway_row_label, self.gateway_edit)):
             self.form.addRow(*row)
+        self._build_dhcp_row()
         self._build_review_row()
         self._build_host_vlan_row()
 
@@ -129,15 +133,7 @@ class PropertiesPanel(QWidget):
         self.table.itemSelectionChanged.connect(self._load_interface_editor)
         self.table.setMinimumHeight(TABLE_MIN_HEIGHT)
 
-        self.routing_check = QCheckBox()
-        self.routing_check.setObjectName("ipRouting")
-        self.routing_check.clicked.connect(self._apply_routing)
-        self.form.addRow(self.routing_check)
-        self.routing_button = QPushButton()
-        self.routing_button.setObjectName("routingButton")
-        self.routing_button.clicked.connect(
-            lambda: self.routing_requested.emit(self.device_id))
-        self.form.addRow(self.routing_button)
+        self._build_routing_rows()
         self.add_sub_button = QPushButton()
         self.add_sub_button.setObjectName("addSubinterface")
         self.add_sub_button.clicked.connect(self._add_subinterface)
@@ -158,6 +154,31 @@ class PropertiesPanel(QWidget):
         layout.addLayout(actions)
         layout.addWidget(self._build_interface_box())
         return page
+
+    def _build_routing_rows(self) -> None:
+        self.routing_check = QCheckBox()
+        self.routing_check.setObjectName("ipRouting")
+        self.routing_check.clicked.connect(self._apply_routing)
+        self.form.addRow(self.routing_check)
+        self.routing_button = QPushButton()
+        self.routing_button.setObjectName("routingButton")
+        self.routing_button.clicked.connect(
+            lambda: self.routing_requested.emit(self.device_id))
+        self.form.addRow(self.routing_button)
+        self.services_button = QPushButton()
+        self.services_button.setObjectName("servicesButton")
+        self.services_button.clicked.connect(
+            lambda: self.services_requested.emit(self.device_id))
+        self.form.addRow(self.services_button)
+
+    def _build_dhcp_row(self) -> None:
+        self.dhcp_check = QCheckBox()
+        self.dhcp_check.setObjectName("hostDhcp")
+        self.dhcp_check.clicked.connect(self._apply_dhcp)
+        self.dhcp_label = QLabel()
+        self.dhcp_label.setWordWrap(True)
+        self.form.addRow(self.dhcp_check)
+        self.form.addRow(self.dhcp_label)
 
     def _build_review_row(self) -> None:
         self.reviewed_button = QPushButton()
@@ -251,6 +272,8 @@ class PropertiesPanel(QWidget):
         self.routing_check.setVisible(routing)
         self.routing_check.setChecked(bool(getattr(device.config, "ip_routing", False)))
         self.routing_button.setVisible(device.config.kind == "router" or routing)
+        self.services_button.setVisible(any(definition.has(f) for f in (
+            Feature.DHCP_SERVER, Feature.ACL, Feature.NAT, Feature.HSRP)))
         self.add_sub_button.setVisible(definition.has(Feature.SUBINTERFACE_DOT1Q))
         self.add_svi_button.setVisible(definition.has(Feature.SVI_MANAGEMENT))
         has_gateway = device.config.kind in {"host", "switch"}
@@ -259,6 +282,7 @@ class PropertiesPanel(QWidget):
         if has_gateway and not self.gateway_edit.hasFocus():
             gateway = getattr(device.config, "default_gateway", None)
             self.gateway_edit.setText(str(gateway) if gateway else "")
+        device = self._show_dhcp(device)
         self._show_host_vlan(device)
         selected = self._selected_interface()
         self.table.blockSignals(True)
@@ -289,6 +313,34 @@ class PropertiesPanel(QWidget):
                 self.table.selectRow(row)
         self.table.blockSignals(False)
         self._load_interface_editor()
+
+    def _show_dhcp(self, device: Device) -> Device:
+        """DHCP row of an end device. Returns the device with its simulated lease filled in."""
+        dhcp = isinstance(device.config, HostConfig) and device.config.dhcp
+        self.dhcp_check.setVisible(device.config.kind == "host")
+        self.dhcp_check.setChecked(dhcp)
+        self.dhcp_label.setVisible(dhcp)
+        self.gateway_edit.setReadOnly(dhcp)
+        if not dhcp or self.project is None:
+            return device
+        network = simulate(self.project)
+        lease = network.leases[device.id]
+        leased = network.project.devices[device.id]
+        assert isinstance(leased.config, HostConfig)
+        self.gateway_edit.setText(str(leased.config.default_gateway or ""))
+        if lease.ok and lease.server is not None:
+            self.dhcp_label.setText(self.tr("%1 would get %2 from %3.")
+                                    .replace("%1", device.hostname)
+                                    .replace("%2", str(lease.address))
+                                    .replace("%3", self.project.devices[lease.server].hostname))
+        else:
+            self.dhcp_label.setText("⚠ " + self.tr(
+                "No DHCP server gives it an address; see Findings for the reason."))
+        return leased
+
+    def _apply_dhcp(self) -> None:
+        if self.device_id is not None:
+            self.command_requested.emit(SetHostDhcp(self.device_id, self.dhcp_check.isChecked()))
 
     def access_port_of(self, device: Device) -> tuple[Device, str] | None:
         """The switch port an end device is plugged into, if any."""
@@ -420,7 +472,8 @@ class PropertiesPanel(QWidget):
 
     def _apply_gateway(self) -> None:
         device = self._current_device()
-        if device is None or device.config.kind not in {"host", "switch"}:
+        if device is None or device.config.kind not in {"host", "switch"} or \
+                self.gateway_edit.isReadOnly():
             return
         try:
             gateway = parse_address(self.gateway_edit.text())
@@ -532,6 +585,8 @@ class PropertiesPanel(QWidget):
         self.empty_label.setText(self.tr("Select a device or connection to see its properties."))
         self.hostname_row_label.setText(self.tr("Hostname"))
         self.gateway_row_label.setText(self.tr("Default gateway"))
+        self.dhcp_check.setText(self.tr("Get the address automatically (DHCP)"))
+        self.services_button.setText("DHCP, ACL, NAT, HSRP…")
         self.host_vlan_label.setText(self.tr("VLAN"))
         self.reviewed_button.setText(self.tr("I Checked It"))
         self.table.setHorizontalHeaderLabels([self.tr("Interface"), self.tr("Address / VLAN"),

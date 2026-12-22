@@ -14,7 +14,7 @@ ios:
   image: c2900-universalk9-mz.SPA.151-1.M4.bin
   verified: true
 default_admin_up: false
-features: [ip_routing, static_routing, subinterface_dot1q, serial_clocking, hsrp, ospf, eigrp]
+features: [ip_routing, static_routing, subinterface_dot1q, serial_clocking, hsrp, acl, dhcp_server, nat, ospf, eigrp]
 ports:
   - {type: GigabitEthernet, numbers: "0/0-2", medium: copper, speed_mbps: 1000}
 slots:

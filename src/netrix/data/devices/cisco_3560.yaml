@@ -22,6 +22,8 @@ features:
   - ip_routing
   - static_routing
   - hsrp
+  - acl
+  - dhcp_server
   - ospf
   - eigrp
 ports:

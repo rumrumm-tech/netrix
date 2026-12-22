@@ -11,6 +11,7 @@ from pydantic import Field, model_validator
 
 from netrix.core.model.base import ModelBase, Point, new_id
 from netrix.core.model.interface import Interface
+from netrix.core.model.services import Acl, DhcpConfig, NatConfig
 from netrix.core.model.text import Hostname, SingleLine
 
 
@@ -72,6 +73,9 @@ class RouterConfig(ModelBase):
     ospf: OspfConfig | None = None
     banner_motd: SingleLine | None = None
     domain_name: SingleLine | None = None
+    acls: list[Acl] = Field(default_factory=list, max_length=500)
+    dhcp: DhcpConfig = Field(default_factory=DhcpConfig)
+    nat: NatConfig = Field(default_factory=NatConfig)
 
 
 class SwitchConfig(ModelBase):
@@ -82,14 +86,21 @@ class SwitchConfig(ModelBase):
     ospf: OspfConfig | None = None
     banner_motd: SingleLine | None = None
     domain_name: SingleLine | None = None
+    acls: list[Acl] = Field(default_factory=list, max_length=500)
+    dhcp: DhcpConfig = Field(default_factory=DhcpConfig)
 
 
 class HostConfig(ModelBase):
-    """PCs, laptops and servers. Their IP address lives on the interface."""
+    """PCs, laptops and servers. Their IP address lives on the interface.
+
+    With ``dhcp`` the address, gateway and DNS server come from a simulated lease (see
+    ``core/analysis/dhcp.py``) and are not stored.
+    """
 
     kind: Literal["host"] = "host"
     default_gateway: IPv4Address | None = None
     dns_server: IPv4Address | None = None
+    dhcp: bool = False
 
 
 class AccessPointConfig(ModelBase):

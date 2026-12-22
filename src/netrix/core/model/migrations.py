@@ -14,7 +14,14 @@ from typing import Any
 from netrix.core.model.project import CURRENT_SCHEMA_VERSION
 
 RawProject = dict[str, Any]
-MIGRATIONS: dict[int, Callable[[RawProject], RawProject]] = {}
+
+
+def _v1_to_v2(data: RawProject) -> RawProject:
+    """1.1 added DHCP, NAT, ACL and HSRP. All of it is optional, so old data stays as it is."""
+    return data
+
+
+MIGRATIONS: dict[int, Callable[[RawProject], RawProject]] = {1: _v1_to_v2}
 
 
 class MigrationError(ValueError):

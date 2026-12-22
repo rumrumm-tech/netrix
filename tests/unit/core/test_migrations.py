@@ -5,7 +5,7 @@ from netrix.core.model.migrations import MigrationError, NewerVersionError, migr
 
 
 def test_current_version_is_untouched():
-    data = {"schema_version": 1, "name": "x"}
+    data = {"schema_version": 2, "name": "x"}
     assert migrate(dict(data)) == data
 
 
@@ -37,4 +37,4 @@ def test_bad_versions(version):
 
 def test_newer_version():
     with pytest.raises(NewerVersionError):
-        migrate({"schema_version": 2})
+        migrate({"schema_version": 3})

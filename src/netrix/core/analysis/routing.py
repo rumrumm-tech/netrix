@@ -11,19 +11,27 @@ from __future__ import annotations
 import heapq
 import uuid
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import StrEnum
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
+from typing import TYPE_CHECKING
 
+from netrix.core.analysis import hsrp, nat
+from netrix.core.analysis.acl import AclDrop, Packet, filter_packet
 from netrix.core.analysis.l2 import Segments
 from netrix.core.model import Device, Interface, Project
 from netrix.core.model.device import HostConfig, OspfConfig, RouterConfig, SwitchConfig
 from netrix.core.model.interface import InterfaceKind, Medium
+from netrix.core.model.services import Protocol
+
+if TYPE_CHECKING:
+    from netrix.core.analysis.dhcp import Lease
 
 DEFAULT = IPv4Network("0.0.0.0/0")
 OSPF_REFERENCE_MBPS = 100
 SERIAL_MBPS = 1.544
 MAX_HOPS = 30
+CLIENT_PORT = 49152  # source port of simulated TCP and UDP connections
 
 
 class Source(StrEnum):
@@ -110,6 +118,7 @@ class Network:
     def __init__(self, project: Project, segments: Segments | None = None) -> None:
         self.project = project
         self.segments = segments or Segments(project)
+        self.leases: dict[uuid.UUID, Lease] = {}  # filled in by dhcp.simulate
         self._up = {(d.id, i.name): self._oper_up(d, i)
                     for d in project.devices.values() for i in d.interfaces.values()}
         self.owners: dict[IPv4Address, list[tuple[Device, Interface]]] = defaultdict(list)
@@ -117,6 +126,10 @@ class Network:
             for iface in device.interfaces.values():
                 if iface.ipv4 is not None and self.is_up(device, iface):
                     self.owners[iface.ipv4.ip].append((device, iface))
+        self.hsrp = hsrp.hsrp_states(project, self.segments, self.is_up)
+        for virtual_ip, routers in hsrp.virtual_owners(self.hsrp).items():
+            self.owners[virtual_ip].extend(routers)
+        self._virtual = hsrp.active_addresses(self.hsrp)
         self.tables: dict[uuid.UUID, RoutingTable] = {}
         for device in project.devices.values():
             self.tables[device.id] = self._base_table(device)
@@ -323,43 +336,113 @@ class Network:
         iface = device.interfaces.get(route.interface)
         return iface.ipv4.ip if iface is not None and iface.ipv4 is not None else None
 
-    def trace(self, source: Device, destination: IPv4Address) -> Trace:
+    def _nat_owner(self, address: IPv4Address, device: Device, iface_name: str
+                   ) -> tuple[Device, Interface] | None:
+        """A NAT router on the segment that answers ARP for a translated address."""
+        segment = self.segments.segment(device.id, iface_name)
+        for other in self.project.devices.values():
+            if other.id == device.id or nat.nat_of(other) is None:
+                continue
+            for iface, _address in self.addressed(other):
+                if self.segments.segment(other.id, iface.name) == segment and \
+                        nat.answers_for(other, iface.name, address):
+                    return other, iface
+        return None
+
+    def _is_local(self, device: Device, address: IPv4Address) -> bool:
+        return address in self._virtual.get(device.id, ()) or \
+            any(a.ip == address for _i, a in self.addressed(device))
+
+    def _next(self, device: Device, route: Route, interface: str, destination: IPv4Address
+              ) -> tuple[Device, Interface] | None:
+        target = route.next_hop or destination
+        found = self.owner_in_segment(target, device, interface) \
+            or self._nat_owner(target, device, interface)
+        if found is None and route.next_hop is None and route.source is not Source.CONNECTED:
+            found = self._proxy_router(device, interface, destination)
+        return found
+
+    def trace(  # noqa: PLR0911 - one exit per outcome
+            self, source: Device, destination: IPv4Address, packet: Packet | None = None,
+            session: nat.NatSession | None = None) -> Trace:
+        """Follow one packet hop by hop. IOS order: ACL in, NAT (outside → inside), routing,
+        NAT (inside → outside), ACL out. A router does not filter packets it creates itself."""
+        if packet is None:
+            own = self.source_address(source, destination) or IPv4Address(0)
+            packet = Packet(own, destination, icmp_type="echo")
+        state: Packet = packet
+        session = session if session is not None else nat.NatSession()
         hops: list[Hop] = []
-        current = source
+        current, inbound = source, None
         visited: set[uuid.UUID] = set()
+
+        def stop(status: str, drop: AclDrop | None = None) -> Trace:
+            return Trace(hops, status, current.id, state, drop)
+
         for _ in range(MAX_HOPS):
-            if any(a.ip == destination for _i, a in self.addressed(current)):
-                return Trace(hops, "delivered", current.id)
+            before = state
+            if inbound is not None:
+                drop = filter_packet(current, inbound, "in", state)
+                if drop is not None:
+                    return stop("acl_denied", drop)
+                state = nat.translate_destination(current, inbound, state, session)
+            if self._is_local(current, state.destination):
+                return stop("delivered")
             if current.id in visited:
-                return Trace(hops, "loop", current.id)
+                return stop("loop")
             visited.add(current.id)
             if hops and not routes_ip(current):
-                return Trace(hops, "not_a_router", current.id)
-            route = self.tables[current.id].lookup(destination)
+                return stop("not_a_router")
+            route = self.tables[current.id].lookup(state.destination)
             if route is None or route.interface is None:
-                return Trace(hops, "no_route", current.id)
-            target = route.next_hop or destination
-            found = self.owner_in_segment(target, current, route.interface)
-            if found is None and route.next_hop is None and route.source is not Source.CONNECTED:
-                found = self._proxy_router(current, route.interface, destination)
+                return stop("no_route")
+            if inbound is not None:
+                state = nat.translate_source(current, inbound, route.interface, state, session)
+                drop = filter_packet(current, route.interface, "out", state)
+                if drop is not None:
+                    return stop("acl_denied", drop)
+            found = self._next(current, route, route.interface, state.destination)
+            target = route.next_hop or state.destination
             hops.append(Hop(current.id, route.interface, route.source, target,
                             found[0].id if found else None,
-                            found[1].name if found else None))
+                            found[1].name if found else None, _translation(before, state)))
             if found is None:
-                code = "host_unreachable" if target == destination else "next_hop_unreachable"
-                return Trace(hops, code, current.id)
-            current = found[0]
-        return Trace(hops, "ttl_exceeded", current.id)
+                return stop("host_unreachable" if target == state.destination
+                            else "next_hop_unreachable")
+            current, inbound = found[0], found[1].name
+        return stop("ttl_exceeded")
 
-    def ping(self, source: Device, destination: IPv4Address) -> Ping:
-        there = self.trace(source, destination)
-        if there.status != "delivered" or there.end is None:
-            return Ping(there, None)
+    def ping(self, source: Device, destination: IPv4Address,
+             protocol: Protocol = Protocol.ICMP, port: int | None = None) -> Ping:
+        """Send one packet and its reply. TCP and UDP test one destination port instead."""
         src_ip = self.source_address(source, destination)
-        if src_ip is None:
+        client = CLIENT_PORT if port is not None else None
+        icmp = protocol is Protocol.ICMP
+        request = Packet(src_ip or IPv4Address(0), destination, protocol, port, client,
+                         "echo" if icmp else None)
+        session = nat.NatSession()
+        there = self.trace(source, destination, request, session)
+        if not there.ok or there.end is None or src_ip is None or there.packet is None:
             return Ping(there, None)
-        back = self.trace(self.project.devices[there.end], src_ip)
+        seen = there.packet
+        reply = Packet(seen.destination, seen.source, protocol, client, port,
+                       "echo-reply" if icmp else None, protocol is Protocol.TCP)
+        back = self.trace(self.project.devices[there.end], reply.destination, reply, session)
+        answer = back.packet
+        if back.ok and answer is not None:
+            if back.end != source.id:
+                back = replace(back, status="misdelivered")
+            elif answer.source != destination:
+                back = replace(back, status="reply_translated")
         return Ping(there, back)
+
+
+def _translation(before: Packet, after: Packet) -> tuple[IPv4Address, IPv4Address] | None:
+    if before.source != after.source:
+        return before.source, after.source
+    if before.destination != after.destination:
+        return before.destination, after.destination
+    return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -370,6 +453,7 @@ class Hop:
     next_hop: IPv4Address
     next_device: uuid.UUID | None
     next_interface: str | None = None
+    translated: tuple[IPv4Address, IPv4Address] | None = None  # NAT: (before, after)
 
 
 @dataclass(frozen=True, slots=True)
@@ -377,6 +461,8 @@ class Trace:
     hops: list[Hop]
     status: str
     end: uuid.UUID | None
+    packet: Packet | None = None  # as it looked at the end, after any NAT
+    drop: AclDrop | None = None
 
     @property
     def ok(self) -> bool:

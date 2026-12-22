@@ -6,9 +6,10 @@ Netrix, ağ topolojisi tasarlama, analiz etme ve Cisco IOS yapılandırması ür
 bir masaüstü uygulamasıdır (Windows ve Linux). Netrix is an open-source desktop application for
 designing and analysing network topologies and generating Cisco IOS configurations.
 
-> **Durum / Status:** v1.0. Tasarım, doğrulama, CLI üretimi, VLAN, yönlendirme benzetimi,
+> **Durum / Status:** v1.1. Tasarım, doğrulama, CLI üretimi, VLAN, yönlendirme, DHCP, NAT, ACL ve HSRP benzetimi,
 > içe/dışa aktarma ve görüntüden topoloji tanıma çalışıyor.
-> v1.0: design, validation, CLI generation, VLANs, routing simulation, import/export and
+> v1.1: design, validation, CLI generation, VLANs, simulation of routing, DHCP, NAT, ACLs and
+> HSRP, import/export and
 > topology recognition from images.
 
 ## İndirme / Download
@@ -29,6 +30,11 @@ Windows installer, a portable Windows zip, a Debian package and a Linux zip.
 - Gerçek zamanlı doğrulama: IP çakışması, alt ağ hataları, ağ geçidi, VLAN/trunk, OSPF sorunları
 - Cisco IOS 15 CLI üretimi (Eğitim modunda Türkçe açıklamalı)
 - VLAN, trunk, router-on-a-stick, Katman 3 switch (SVI), statik rota ve OSPF
+- DHCP sunucusu ve istemcisi (`ip helper-address` dahil), standart/genişletilmiş ACL, NAT/PAT ve
+  HSRP: ayar penceresi, CLI, uyarılar ve benzetim. Ping, paketi hangi ACL kuralının engellediğini
+  ve NAT çevirisini gösterir; TCP/UDP portu da denenebilir. Servis durumu: F8
+- Otomatik kayıt: program beklenmedik biçimde kapanırsa kaydedilmemiş çalışma sonraki açılışta
+  geri getirilir
 - Yönlendirme tablosu (F7), ping benzetimi ve erişim matrisi
 - İçe aktarma: `show running-config` çıktısından cihaz oluşturma/güncelleme (dosyadan ya da
   yapıştırarak, birden çok cihaz tek seferde); model, arayüz adlarından tanınır. Packet

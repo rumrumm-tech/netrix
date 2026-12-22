@@ -37,6 +37,12 @@ def command_name(code: str | None) -> str:
         "add_static_route": QCoreApplication.translate("Messages", "Add Static Route"),
         "remove_static_route": QCoreApplication.translate("Messages", "Delete Static Route"),
         "set_ospf": QCoreApplication.translate("Messages", "Change OSPF"),
+        "set_host_dhcp": QCoreApplication.translate("Messages", "Change DHCP Client"),
+        "set_dhcp_server": QCoreApplication.translate("Messages", "Change DHCP Server"),
+        "set_acls": QCoreApplication.translate("Messages", "Change Access Lists"),
+        "set_nat": QCoreApplication.translate("Messages", "Change NAT"),
+        "set_interface_services": QCoreApplication.translate(
+            "Messages", "Change Interface Services"),
         "import_running_config": QCoreApplication.translate("Messages", "Import Configuration"),
         "add_recognized_topology": QCoreApplication.translate("Messages", "Topology from Image"),
         "mark_reviewed": QCoreApplication.translate("Messages", "Mark as Checked"),
@@ -86,6 +92,10 @@ def error_text(error: CommandError) -> str:
         "not_removable": QCoreApplication.translate(
             "Messages", "%1 %2 is part of the device and cannot be deleted."
         ),
+        "acl_exists": QCoreApplication.translate(
+            "Messages", "%1 already has an access list named %2."),
+        "not_layer3_port": QCoreApplication.translate(
+            "Messages", "%1 %2 is a switch port; choose a routed interface."),
         "import_empty": QCoreApplication.translate(
             "Messages", "No IOS configuration was found in the text."
         ),
@@ -114,6 +124,8 @@ def error_text(error: CommandError) -> str:
         "vlan_in_use": [p.get("device"), p.get("vlan")],
         "not_removable": [p.get("device"), p.get("interface")],
         "route_exists": [p.get("device"), p.get("network")],
+        "acl_exists": [p.get("device"), p.get("acl")],
+        "not_layer3_port": [p.get("device"), p.get("interface")],
         "import_unknown_model": [p.get("hostname")],
         "import_invalid": [p.get("reason")],
     }

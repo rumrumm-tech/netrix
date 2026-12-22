@@ -12,6 +12,8 @@ vlan {{ vlan.id }}
 !@note:ip_routing
 ip routing
 {% endif %}
+{{ common.acls(config) }}
+{{ common.dhcp(config) }}
 {% for port in ports %}
 interface {{ port.iface.name }}
 {% if port.iface.description %}
@@ -48,6 +50,7 @@ interface {{ port.iface.name }}
 {% endif %}
  ip address {{ port.iface.ipv4 | address }}
 {% endif %}
+{{ common.services(port.iface) }}
 {{ common.state(port) }}
  exit
 {% endfor %}

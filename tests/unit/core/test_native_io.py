@@ -15,7 +15,8 @@ from netrix.core.io.native import (
 from netrix.core.library import DeviceRegistry
 from tests.sample_projects import build_sample_project
 
-FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "projects" / "v1_campus.netrix"
+PROJECTS = Path(__file__).resolve().parents[2] / "fixtures" / "projects"
+FIXTURE = PROJECTS / "v2_campus.netrix"
 
 
 @pytest.fixture(scope="module")
@@ -26,6 +27,10 @@ def sample():
 def test_fixture_is_current(sample):
     # If this fails after a model change, the schema changed: add a migration first.
     assert FIXTURE.read_text(encoding="utf-8") == dumps(sample)
+
+
+def test_version_1_files_still_open(sample):
+    assert load_project(PROJECTS / "v1_campus.netrix") == sample
 
 
 def test_round_trip_is_lossless(tmp_path, sample):

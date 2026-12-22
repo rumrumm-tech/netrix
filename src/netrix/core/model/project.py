@@ -15,7 +15,7 @@ from netrix.core.model.device import Device, OriginSource
 from netrix.core.model.link import Endpoint, Link
 from netrix.core.model.text import ShortName, SingleLine, VlanName
 
-CURRENT_SCHEMA_VERSION = 1
+CURRENT_SCHEMA_VERSION = 2
 MAX_DEVICES = 2000
 MAX_LINKS = 8000
 
@@ -92,7 +92,7 @@ class ProjectMeta(ModelBase):
 class Project(ModelBase):
     """A Netrix project. Integrity rules here are structural; network problems are findings."""
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[2] = 2
     id: uuid.UUID = Field(default_factory=new_id)
     name: ShortName
     created_at: AwareDatetime = Field(default_factory=_now)

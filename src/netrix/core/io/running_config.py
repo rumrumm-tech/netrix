@@ -10,9 +10,24 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from ipaddress import IPv4Address, IPv4Interface, IPv4Network
+from typing import Any, Literal
 
+from netrix.core.io import service_lines
+from netrix.core.io.service_lines import StandbyLines, UnsupportedLineError
 from netrix.core.model import OspfConfig, OspfNetwork, StaticRoute
 from netrix.core.model.naming import InterfaceNameError, normalize
+from netrix.core.model.services import (
+    Acl,
+    AclEntry,
+    AddressRange,
+    DhcpConfig,
+    DhcpPool,
+    NatConfig,
+    NatPool,
+    NatRule,
+    StaticNat,
+    acl_kind_of_number,
+)
 
 MAX_INPUT_CHARS = 2_000_000
 MAX_NOTE_TEXT = 120
@@ -41,6 +56,11 @@ class ParsedInterface:
     allowed_vlans: list[int] | None = None  # None = all
     dot1q_vlan: int | None = None
     trunk_encapsulation: bool = False
+    acl_in: str | None = None
+    acl_out: str | None = None
+    nat: Literal["inside", "outside"] | None = None
+    helper_addresses: list[IPv4Address] = field(default_factory=list)
+    standby: dict[int, StandbyLines] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -54,12 +74,16 @@ class RunningConfig:
     ospf: OspfConfig | None = None
     banner_motd: str | None = None
     domain_name: str | None = None
+    acls: list[Acl] = field(default_factory=list)
+    dhcp: DhcpConfig = field(default_factory=DhcpConfig)
+    nat: NatConfig = field(default_factory=NatConfig)
     notes: list[Note] = field(default_factory=list)
 
     @property
     def is_empty(self) -> bool:
         return not (self.hostname or self.interfaces or self.vlans or self.static_routes
-                    or self.ospf or self.ip_routing is not None or self.default_gateway)
+                    or self.ospf or self.ip_routing is not None or self.default_gateway
+                    or self.acls or self.dhcp.pools or not self.nat.is_empty)
 
 
 # Top-level lines that carry nothing Netrix models and are not worth a note.
@@ -77,14 +101,18 @@ _SECRET_WORDS = ("password", "secret", "key", "community")
 _BLOCK_WORDS = {
     "interface": ("description", "ip address", "no ip address", "shutdown", "no shutdown",
                   "switchport", "no switchport", "encapsulation", "clock rate", "no clock",
-                  "duplex", "speed", "bandwidth", "ip ospf", "ip helper", "no ip", "cdp",
-                  "no cdp", "spanning-tree", "mdix", "no mdix", "standby", "ip nat", "ip access",
+                  "duplex", "speed", "bandwidth", "ip ospf", "ip helper-address", "no ip", "cdp",
+                  "no cdp", "spanning-tree", "mdix", "no mdix", "standby", "ip nat",
+                  "ip access-group",
                   "channel-group", "ipv6", "no ipv6", "negotiation", "mtu", "keepalive",
                   "delay", "no keepalive", "exit"),
     "ospf": ("router-id", "network", "passive-interface", "no passive-interface",
              "default-information", "log-adjacency", "auto-cost", "area", "redistribute",
              "distance", "default-metric", "exit"),
     "vlan": ("name", "state", "exit"),
+    "dhcp": ("network", "default-router", "dns-server", "domain-name", "lease", "option",
+             "netbios-name-server", "exit"),
+    "acl": ("permit", "deny", "remark", "exit"),
     "other": (),
 }
 
@@ -137,6 +165,15 @@ class _Parser:
         self.ospf_lines: list[tuple[int, str]] = []
         self.ospf_seen = False
         self.ospf_ignored = False
+        self.acl_name = ""
+        self.acl_kinds: dict[str, Literal["standard", "extended"]] = {}
+        self.acl_entries: dict[str, list[AclEntry]] = {}
+        self.acl_remarks: dict[str, str] = {}
+        self.pools: dict[str, dict[str, Any]] = {}
+        self.pool_lines: dict[str, int] = {}
+        self.pool_name = ""
+        self.excluded: list[AddressRange] = []
+        self.nat_items: list[StaticNat | NatPool | NatRule] = []
         self.lines = text[:MAX_INPUT_CHARS].splitlines()
         self.index = 0
 
@@ -170,10 +207,15 @@ class _Parser:
             self._close_block()
             self._top(number, stripped, lowered)
         self._close_block()
+        self._finish_services()
         return self.cfg
 
     def _belongs(self, lowered: str) -> bool:
         key = "ospf" if self.block == "ospf" else self.block
+        if lowered.startswith(("ip nat inside source", "ip nat outside source", "ip nat pool")):
+            return False  # global commands, although "ip nat inside" is an interface command
+        if key == "acl":  # "10 permit any": a sequence number may come first
+            lowered = lowered.lstrip("0123456789 ")
         return any(lowered == w or lowered.startswith(w + " ") for w in _BLOCK_WORDS.get(key, ()))
 
     def _close_block(self) -> None:
@@ -210,6 +252,8 @@ class _Parser:
             self.cfg.default_gateway = self._address(number, text, words[-1])
         elif lowered.startswith("ip route "):
             self._route(number, text, words[2:])
+        elif lowered.startswith(("access-list ", "ip access-list ", "ip dhcp ", "ip nat ")):
+            self._service_line(number, text, lowered, words)
         elif lowered.startswith(("ip domain-name ", "ip domain name ")):
             self.cfg.domain_name = words[-1]
         elif lowered.startswith("banner motd"):
@@ -222,6 +266,119 @@ class _Parser:
         else:
             self.note(number, "ignored", text)
             self.block = "other"
+
+    # --- ACL, DHCP and NAT ------------------------------------------------------------------
+
+    def _service_line(self, number: int, text: str, lowered: str, words: list[str]) -> None:
+        self.block = "other"
+        try:
+            if lowered.startswith("access-list "):
+                kind = acl_kind_of_number(int(words[1]))
+                if kind is None:
+                    raise UnsupportedLineError(text)
+                self.acl_kinds.setdefault(words[1], kind)
+                self._acl_line(number, words[1], text.split(None, 2)[2])
+            elif lowered.startswith(("ip access-list standard ", "ip access-list extended ")):
+                self.acl_name = words[3]
+                self.acl_kinds.setdefault(
+                    words[3], "standard" if words[2].lower() == "standard" else "extended")
+                self.block = "acl"
+            elif lowered.startswith("ip dhcp excluded-address "):
+                self.excluded.append(service_lines.excluded_range(words[3:]))
+            elif lowered.startswith("ip dhcp pool ") and len(words) == 4:
+                self.pool_name = words[3]
+                self.pools.setdefault(words[3], {"name": words[3]})
+                self.pool_lines[words[3]] = number
+                self.block = "dhcp"
+            elif lowered.startswith("ip nat "):
+                self.nat_items.append(service_lines.nat_line(words[2:]))
+            else:
+                raise UnsupportedLineError(text)
+        except UnsupportedLineError:
+            self.note(number, "ignored", text)
+        except (ValueError, IndexError):
+            self.note(number, "invalid", text)
+
+    def _acl_line(self, number: int, name: str, text: str) -> None:
+        entries = self.acl_entries.setdefault(name, [])
+        if text.lower().startswith("remark"):
+            self.acl_remarks.setdefault(name, text[len("remark"):].strip()[:100])
+            return
+        try:
+            entries.append(service_lines.acl_entry(text, self.acl_kinds[name]))
+        except (ValueError, IndexError):
+            self.note(number, "acl_entry_skipped", f"{name}: {text}")
+
+    def _dhcp_line(self, number: int, text: str, lowered: str) -> None:
+        words = text.split()
+        pool = self.pools[self.pool_name]
+        try:
+            if lowered.startswith("network ") and len(words) == 3:
+                pool["network"] = IPv4Network(f"{words[1]}/{words[2].lstrip('/')}", strict=False)
+            elif lowered.startswith("default-router "):
+                pool["default_router"] = IPv4Address(words[1])
+            elif lowered.startswith("dns-server "):
+                pool["dns_server"] = IPv4Address(words[1])
+            elif lowered.startswith("domain-name "):
+                pool["domain_name"] = words[1]
+            else:
+                raise UnsupportedLineError(text)
+            if len(words) > 2 and not lowered.startswith("network "):
+                self.note(number, "ignored", " ".join(words[2:]))
+        except UnsupportedLineError:
+            self.note(number, "ignored", text)
+        except (ValueError, IndexError):
+            self.note(number, "invalid", text)
+
+    def _finish_services(self) -> None:
+        for name, kind in self.acl_kinds.items():
+            try:
+                self.cfg.acls.append(Acl(name=name, kind=kind, remark=self.acl_remarks.get(name),
+                                         entries=self.acl_entries.get(name, [])))
+            except ValueError:
+                self.note(0, "invalid", f"access-list {name}")
+        pools = []
+        for name, data in self.pools.items():
+            try:
+                pools.append(DhcpPool.model_validate(data))
+            except ValueError:
+                self.note(self.pool_lines[name], "invalid", f"ip dhcp pool {name}")
+        self.cfg.dhcp = DhcpConfig(pools=pools, excluded=self.excluded)
+        try:
+            self.cfg.nat = NatConfig(
+                static=[i for i in self.nat_items if isinstance(i, StaticNat)],
+                pools=[i for i in self.nat_items if isinstance(i, NatPool)],
+                rules=[i for i in self.nat_items if isinstance(i, NatRule)])
+        except ValueError:
+            self.note(0, "invalid", "ip nat")
+
+    def _interface_service(self, number: int, text: str, lowered: str,
+                           iface: ParsedInterface) -> bool:
+        """Read a service line of an interface. False if the line is something else."""
+        words = text.split()
+        try:
+            match lowered.split():
+                case ["ip", "access-group", _, "in"]:
+                    iface.acl_in = words[2]
+                case ["ip", "access-group", _, "out"]:
+                    iface.acl_out = words[2]
+                case ["ip", "nat", "inside"]:
+                    iface.nat = "inside"
+                case ["ip", "nat", "outside"]:
+                    iface.nat = "outside"
+                case ["ip", "helper-address", address]:
+                    iface.helper_addresses.append(IPv4Address(address))
+                case ["standby", group, *_rest] if group.isdigit():
+                    iface.standby.setdefault(int(group), StandbyLines()).read(words[2:])
+                case ["standby", *_rest]:
+                    iface.standby.setdefault(0, StandbyLines()).read(words[1:])
+                case _:
+                    return False
+        except UnsupportedLineError:
+            self.note(number, "ignored", f"{iface.name}: {text}")
+        except (ValueError, IndexError):
+            self.note(number, "invalid", f"{iface.name}: {text}")
+        return True
 
     def _address(self, number: int, text: str, value: str) -> IPv4Address | None:
         try:
@@ -308,6 +465,10 @@ class _Parser:
             self._interface_line(number, text, lowered, self.iface)
         elif self.block == "ospf":
             self.ospf_lines.append((number, text))
+        elif self.block == "acl":
+            self._acl_line(number, self.acl_name, text)
+        elif self.block == "dhcp":
+            self._dhcp_line(number, text, lowered)
         elif self.block == "vlan":
             if lowered.startswith("name ") and len(self.vlan_ids) == 1:
                 self.cfg.vlans[self.vlan_ids[0]] = text.split(None, 1)[1][:32]
@@ -347,6 +508,8 @@ class _Parser:
                 self.note(number, "invalid", text)
         elif lowered.startswith(("clock rate", "duplex auto", "speed auto", "no clock")):
             pass  # Netrix derives the clock rate from the DCE end; auto is the default
+        elif self._interface_service(number, text, lowered, iface):
+            pass
         else:
             self.note(number, "ignored", f"{iface.name}: {text}")
 

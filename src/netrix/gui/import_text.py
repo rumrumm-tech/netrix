@@ -21,6 +21,9 @@ def note_text(note: Note) -> str:
             "ImportNotes", "Secondary addresses are not supported: {text}"),
         "route_options": QCoreApplication.translate(
             "ImportNotes", "Route options were dropped: {text}"),
+        "acl_entry_skipped": QCoreApplication.translate(
+            "ImportNotes", "ACL entry not supported and left out, so the list behaves "
+            "differently: {text}"),
         "ospf_extra_process": QCoreApplication.translate(
             "ImportNotes", "Only one OSPF process is supported, skipped: {text}"),
         "ospf_ignored": QCoreApplication.translate(

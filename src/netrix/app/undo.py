@@ -69,6 +69,10 @@ class UndoStack:
     def mark_clean(self) -> None:
         self._clean = self._index
 
+    def mark_dirty(self) -> None:
+        """No reachable state is the saved one (recovered work)."""
+        self._clean = None
+
     @property
     def is_clean(self) -> bool:
         return self._clean == self._index

@@ -11,13 +11,14 @@ import re
 import uuid
 from dataclasses import dataclass
 from importlib import resources
-from ipaddress import IPv4Interface
+from ipaddress import IPv4Interface, IPv4Network
 from pathlib import Path
 from typing import Any
 
 from jinja2 import FileSystemLoader, StrictUndefined
 from jinja2.sandbox import SandboxedEnvironment
 
+from netrix.core.analysis.acl import entry_text
 from netrix.core.library import DeviceRegistry
 from netrix.core.library.schema import DeviceDefinition, Feature
 from netrix.core.model import Device, Interface, Project
@@ -96,6 +97,10 @@ def _address(address: IPv4Interface) -> str:
     return f"{address.ip} {address.netmask}"
 
 
+def _netmask(prefix_length: int) -> str:
+    return str(IPv4Network(f"0.0.0.0/{prefix_length}").netmask)
+
+
 @dataclass(frozen=True, slots=True)
 class _Port:
     """What a template needs to know about one interface."""
@@ -129,6 +134,8 @@ def _is_configured(port: _Port, definition: DeviceDefinition) -> bool:
         return True
     if iface.admin_up != _default_up(iface, definition):
         return True
+    if iface.acl_in or iface.acl_out or iface.nat or iface.helper_addresses or iface.hsrp:
+        return True
     sp = iface.switchport
     return sp is not None and (sp.mode != "dynamic_auto" or sp.access_vlan != 1
                                or sp.native_vlan != 1 or sp.allowed_vlans is not None)
@@ -153,7 +160,8 @@ class ConfigGenerator:
             keep_trailing_newline=False, autoescape=False,
         )
         self.env.filters.update(address=_address, route=_route, banner=_banner,
-                                vlan_ranges=vlan_ranges)
+                                vlan_ranges=vlan_ranges, acl_entry=entry_text,
+                                netmask=_netmask)
         self.env.globals["default_up"] = _default_up
 
     def supports(self, device: Device) -> bool:

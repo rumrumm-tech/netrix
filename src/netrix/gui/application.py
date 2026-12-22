@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QApplication
 
 from netrix import APP_ID, APP_NAME, __version__
 from netrix.app.logging_setup import configure_logging
+from netrix.app.recovery import RecoveryStore
 from netrix.app.settings import SettingsStore
 from netrix.core.io.native import FILE_SUFFIX
 from netrix.core.library import DeviceRegistry
@@ -37,8 +38,10 @@ def run(argv: Sequence[str]) -> int:
     languages = LanguageManager(app)
     languages.set_language(settings.language)
 
-    window = MainWindow(settings, store, languages, DeviceRegistry.builtin())
+    window = MainWindow(settings, store, languages, DeviceRegistry.builtin(),
+                        recovery=RecoveryStore())
     window.show()
+    window.offer_recovery()
     project_files = [a for a in app.arguments()[1:] if a.lower().endswith(FILE_SUFFIX)]
     if project_files:  # "Open with" from the file manager, or `netrix lab.netrix`
         window.open_project(Path(project_files[0]))

@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from ipaddress import IPv4Interface, IPv6Interface
+from ipaddress import IPv4Address, IPv4Interface, IPv6Interface
 from typing import Literal, Self
 
 from pydantic import Field, field_validator, model_validator
 
 from netrix.core.model.base import ModelBase, VlanId
+from netrix.core.model.services import HsrpGroup, ServiceName
 from netrix.core.model.text import SingleLine
 
 
@@ -61,6 +62,11 @@ class Interface(ModelBase):
     ipv6: list[IPv6Interface] = Field(default_factory=list, max_length=16)
     switchport: Switchport | None = None
     dot1q_vlan: VlanId | None = None
+    acl_in: ServiceName | None = None
+    acl_out: ServiceName | None = None
+    nat: Literal["inside", "outside"] | None = None
+    helper_addresses: list[IPv4Address] = Field(default_factory=list, max_length=16)
+    hsrp: list[HsrpGroup] = Field(default_factory=list, max_length=16)
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -79,6 +85,9 @@ class Interface(ModelBase):
             raise ValueError(msg)
         if self.switchport is not None and self.ipv4 is not None:
             msg = f"{self.name} cannot be a switchport and have an IP address"
+            raise ValueError(msg)
+        if len({g.group for g in self.hsrp}) != len(self.hsrp):
+            msg = f"{self.name}: an HSRP group is listed twice"
             raise ValueError(msg)
         return self
 

@@ -1,13 +1,14 @@
 """Turn a parsed running-config into a Netrix device (new or updated).
 
 The imported text is authoritative for every interface it lists and for routing settings
-(static routes, OSPF). Interfaces it does not mention keep their current settings.
+(static routes, OSPF, ACLs, DHCP, NAT). Interfaces it does not mention keep their current settings.
 """
 
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Any
 
 from netrix.core.io.running_config import Note, ParsedInterface, RunningConfig
 from netrix.core.library import Category, DeviceDefinition, DeviceRegistry, Feature
@@ -21,6 +22,7 @@ from netrix.core.model import (
     SwitchConfig,
     Switchport,
 )
+from netrix.core.model.services import DhcpConfig
 
 _SLOT_PORT = re.compile(r"^Serial(\d+/\d+)/\d+$")
 
@@ -110,11 +112,44 @@ def _switchport(parsed: ParsedInterface) -> Switchport:
                       allowed_vlans=parsed.allowed_vlans)
 
 
+_SERVICE_FIELDS = (("acl_in", Feature.ACL, "ip access-group"),
+                   ("acl_out", Feature.ACL, "ip access-group"),
+                   ("nat", Feature.NAT, "ip nat"),
+                   ("helper_addresses", Feature.IP_ROUTING, "ip helper-address"))
+
+
+def _services(definition: DeviceDefinition, parsed: ParsedInterface,
+              notes: list[Note]) -> dict[str, Any]:
+    """ACL, NAT, helper and HSRP settings, without what the device does not support."""
+    result: dict[str, Any] = {}
+    for name, feature, command in _SERVICE_FIELDS:
+        value = getattr(parsed, name)
+        if value and not definition.has(feature):
+            notes.append(Note(parsed.line, "routing_unsupported", f"{parsed.name}: {command}"))
+            value = None
+        result[name] = value or ([] if name == "helper_addresses" else None)
+    groups = []
+    for number, lines in sorted(parsed.standby.items()):
+        try:
+            group = lines.build(number)
+        except ValueError:
+            group = None
+        if group is None:
+            notes.append(Note(parsed.line, "invalid", f"{parsed.name}: standby {number}"))
+        elif not definition.has(Feature.HSRP):
+            notes.append(Note(parsed.line, "routing_unsupported", f"{parsed.name}: standby"))
+        else:
+            groups.append(group)
+    result["hsrp"] = groups
+    return result
+
+
 def _apply_interface(device: Device, definition: DeviceDefinition, parsed: ParsedInterface,
                      interfaces: dict[str, Interface], notes: list[Note]) -> None:
     name = parsed.name
     base, _, sub = name.partition(".")
     common = {"description": parsed.description, "admin_up": not parsed.shutdown}
+    services = _services(definition, parsed, notes)
     if name.startswith("Loopback"):
         notes.append(Note(parsed.line, "loopback_unsupported", name))
         return
@@ -129,12 +164,13 @@ def _apply_interface(device: Device, definition: DeviceDefinition, parsed: Parse
         vlan = parsed.dot1q_vlan or int(sub)
         interfaces[name] = Interface(name=name, kind=InterfaceKind.SUBINTERFACE,
                                      medium=Medium.VIRTUAL, parent=base, dot1q_vlan=vlan,
-                                     ipv4=parsed.ipv4, **common)
+                                     ipv4=parsed.ipv4, **services, **common)
         return
     if name not in interfaces:
         if name.startswith("Vlan") and definition.has(Feature.SVI_MANAGEMENT):
             interfaces[name] = Interface(name=name, kind=InterfaceKind.SVI,
-                                         medium=Medium.VIRTUAL, ipv4=parsed.ipv4, **common)
+                                         medium=Medium.VIRTUAL, ipv4=parsed.ipv4,
+                                         **services, **common)
         elif parsed.ipv4 is not None or parsed.description or parsed.switchport_seen:
             notes.append(Note(parsed.line, "interface_unknown", name))
         # An unused default block (PT routers list "interface Vlan1 / shutdown") is no loss.
@@ -148,6 +184,7 @@ def _apply_interface(device: Device, definition: DeviceDefinition, parsed: Parse
             notes.append(Note(parsed.line, "ip_on_switchport", name))
     else:
         data["ipv4"] = parsed.ipv4
+        data.update(services)
         if parsed.switchport_seen:
             notes.append(Note(parsed.line, "switchport_on_routed_port", name))
     if parsed.dot1q_vlan is not None:
@@ -155,7 +192,30 @@ def _apply_interface(device: Device, definition: DeviceDefinition, parsed: Parse
     interfaces[name] = Interface.model_validate(data)
 
 
-def apply_running_config(  # noqa: PLR0912 - one branch per configuration area
+def _service_config(config: RouterConfig | SwitchConfig, cfg: RunningConfig,
+                    definition: DeviceDefinition, interfaces: dict[str, Interface],
+                    notes: list[Note]) -> dict[str, object]:
+    updates: dict[str, object] = {"acls": cfg.acls, "dhcp": cfg.dhcp}
+    if cfg.acls and not definition.has(Feature.ACL):
+        notes.append(Note(0, "routing_unsupported", "access-list"))
+        updates["acls"] = []
+    if (cfg.dhcp.pools or cfg.dhcp.excluded) and not definition.has(Feature.DHCP_SERVER):
+        notes.append(Note(0, "routing_unsupported", "ip dhcp"))
+        updates["dhcp"] = DhcpConfig()
+    if isinstance(config, RouterConfig):
+        rules = []
+        for rule in cfg.nat.rules:
+            if rule.interface is not None and rule.interface not in interfaces:
+                notes.append(Note(0, "interface_unknown", f"ip nat … {rule.interface}"))
+            else:
+                rules.append(rule)
+        updates["nat"] = cfg.nat.model_copy(update={"rules": rules})
+    elif not cfg.nat.is_empty:
+        notes.append(Note(0, "routing_unsupported", "ip nat"))
+    return updates
+
+
+def apply_running_config(  # noqa: PLR0912, PLR0915 - one branch per configuration area
         device: Device, cfg: RunningConfig, registry: DeviceRegistry
 ) -> tuple[Device, list[Note]]:
     """Return ``device`` updated from ``cfg`` and notes about what could not be applied."""
@@ -196,6 +256,7 @@ def apply_running_config(  # noqa: PLR0912 - one branch per configuration area
             ospf = ospf.model_copy(update={"passive_interfaces": [
                 n for n in ospf.passive_interfaces if n in interfaces]})
         updates["ospf"] = ospf
+        updates |= _service_config(config, cfg, definition, interfaces, notes)
         updates["banner_motd"] = cfg.banner_motd
         updates["domain_name"] = cfg.domain_name
     if isinstance(config, SwitchConfig):

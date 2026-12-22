@@ -93,6 +93,10 @@ class ProjectService:
         """Load a project file (ProjectFileError on failure; the current project stays)."""
         self._replace(load_project(path), Path(path))
 
+    def restore(self, project: Project, path: Path | None) -> None:
+        """Show recovered work. It counts as unsaved, and saving goes to its original file."""
+        self._replace(project, path, saved=False)
+
     def save(self, path: Path | None = None) -> Path:
         """Save to ``path`` (or the current path). Adds the .netrix suffix if missing."""
         target = Path(path) if path is not None else self.path
@@ -106,8 +110,10 @@ class ProjectService:
         self.history.mark_clean()
         return target
 
-    def _replace(self, project: Project, path: Path | None) -> None:
+    def _replace(self, project: Project, path: Path | None, *, saved: bool = True) -> None:
         self.project = project
         self.path = path
         self.history.clear()
+        if not saved:
+            self.history.mark_dirty()
         self._notify(ChangeSet.everything(project))

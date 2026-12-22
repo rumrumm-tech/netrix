@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
+from netrix.core.analysis.dhcp import simulate
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import Project
 from netrix.core.validation.findings import Finding, Severity
 from netrix.core.validation.rules import RULES, Ctx
+from netrix.core.validation.service_rules import SERVICE_RULES
 
 __all__ = ["Finding", "Severity", "summarize", "validate"]
 
 
 def validate(project: Project, registry: DeviceRegistry) -> list[Finding]:
     """Run every rule and return the findings, errors first."""
-    ctx = Ctx(project, registry)
-    findings = [finding for rule in RULES for finding in rule(ctx)]
+    network = simulate(project)  # DHCP clients take part with their simulated addresses
+    ctx = Ctx(network.project, registry, network)
+    findings = [finding for rule in (*RULES, *SERVICE_RULES) for finding in rule(ctx)]
     return sorted(findings, key=Finding.sort_key)
 
 

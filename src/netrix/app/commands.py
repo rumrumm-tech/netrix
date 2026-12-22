@@ -35,9 +35,10 @@ from netrix.core.model import (
     Switchport,
     VlanDef,
 )
-from netrix.core.model.device import OspfConfig, RouterConfig, StaticRoute, SwitchConfig
+from netrix.core.model.device import HostConfig, OspfConfig, RouterConfig, StaticRoute, SwitchConfig
 from netrix.core.model.interface import Interface, InterfaceKind, Medium
 from netrix.core.model.patch import Patch
+from netrix.core.model.services import Acl, DhcpConfig, HsrpGroup, NatConfig
 from netrix.core.model.text import ShortName
 
 _PROJECT_NAME: TypeAdapter[str] = TypeAdapter(ShortName)
@@ -300,8 +301,12 @@ class SetInterfaceIPv4(Command):
 
     def plan(self, ctx: Context) -> Patch:
         device = _device(ctx, self.device_id)
-        return Patch(devices={device.id: _updated_interface(device, self.interface,
-                                                            ipv4=self.address)})
+        updated = _updated_interface(device, self.interface, ipv4=self.address)
+        if self.address is not None and isinstance(updated.config, HostConfig) \
+                and updated.config.dhcp:  # typing an address turns DHCP off
+            updated = _updated_device(updated, config=updated.config.model_copy(
+                update={"dhcp": False}).model_dump())
+        return Patch(devices={device.id: updated})
 
 
 @dataclass(frozen=True)
@@ -525,6 +530,138 @@ class SetOspf(Command):
                 _check_interface(device, name)
         updated = device.config.model_copy(update={"ospf": self.ospf})
         return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
+
+
+# --- IP services: DHCP, ACL, NAT, HSRP ----------------------------------------------------
+
+
+def _service_config(ctx: Context, device: Device, feature: Feature
+                    ) -> RouterConfig | SwitchConfig:
+    _feature(ctx, device, feature)
+    if not isinstance(device.config, RouterConfig | SwitchConfig):
+        raise CommandError("not_supported", device=device.hostname)
+    return device.config
+
+
+@dataclass(frozen=True)
+class SetHostDhcp(Command):
+    """Let an end device get its address, gateway and DNS server by DHCP (or stop that)."""
+
+    device_id: uuid.UUID
+    enabled: bool
+    code = "set_host_dhcp"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        if not isinstance(device.config, HostConfig):
+            raise CommandError("not_supported", device=device.hostname)
+        if device.config.dhcp == self.enabled:
+            return Patch()
+        changes: dict[str, Any] = {"dhcp": self.enabled}
+        interfaces = {k: v.model_dump() for k, v in device.interfaces.items()}
+        if self.enabled:
+            changes |= {"default_gateway": None, "dns_server": None}
+            for data in interfaces.values():
+                data["ipv4"] = None
+        config = device.config.model_copy(update=changes)
+        return Patch(devices={device.id: _updated_device(
+            device, config=config.model_dump(), interfaces=interfaces)})
+
+
+@dataclass(frozen=True)
+class SetDhcpServer(Command):
+    """Replace the DHCP pools and excluded addresses of a router or layer 3 switch."""
+
+    device_id: uuid.UUID
+    dhcp: DhcpConfig
+    code = "set_dhcp_server"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        config = _service_config(ctx, device, Feature.DHCP_SERVER)
+        updated = config.model_copy(update={"dhcp": self.dhcp})
+        return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
+
+
+@dataclass(frozen=True)
+class SetAcls(Command):
+    """Replace all access lists of a device. Names must be unique."""
+
+    device_id: uuid.UUID
+    acls: tuple[Acl, ...]
+    code = "set_acls"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        config = _service_config(ctx, device, Feature.ACL)
+        names = [acl.name for acl in self.acls]
+        for name in names:
+            if names.count(name) > 1:
+                raise CommandError("acl_exists", device=device.hostname, acl=name)
+        updated = config.model_copy(update={"acls": list(self.acls)})
+        return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
+
+
+@dataclass(frozen=True)
+class SetNat(Command):
+    device_id: uuid.UUID
+    nat: NatConfig
+    code = "set_nat"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        config = _service_config(ctx, device, Feature.NAT)
+        for rule in self.nat.rules:
+            if rule.interface is not None:
+                _check_interface(device, rule.interface)
+        updated = config.model_copy(update={"nat": self.nat})
+        return Patch(devices={device.id: _updated_device(device, config=updated.model_dump())})
+
+
+@dataclass(frozen=True)
+class InterfaceServices:
+    """The service settings of one routed interface."""
+
+    acl_in: str | None = None
+    acl_out: str | None = None
+    nat: str | None = None
+    helper_addresses: tuple[IPv4Address, ...] = ()
+    hsrp: tuple[HsrpGroup, ...] = ()
+
+    @classmethod
+    def of(cls, iface: Interface) -> InterfaceServices:
+        return cls(iface.acl_in, iface.acl_out, iface.nat, tuple(iface.helper_addresses),
+                   tuple(iface.hsrp))
+
+
+@dataclass(frozen=True)
+class SetInterfaceServices(Command):
+    """ACLs, NAT role, helper addresses and HSRP groups of one interface, in one undo step."""
+
+    device_id: uuid.UUID
+    interface: str
+    services: InterfaceServices
+    code = "set_interface_services"
+
+    def plan(self, ctx: Context) -> Patch:
+        device = _device(ctx, self.device_id)
+        _check_interface(device, self.interface)
+        wanted = self.services
+        if device.interfaces[self.interface].switchport is not None:
+            raise CommandError("not_layer3_port", device=device.hostname,
+                               interface=self.interface)
+        for used, feature in ((wanted.acl_in or wanted.acl_out, Feature.ACL),
+                              (wanted.nat, Feature.NAT), (wanted.hsrp, Feature.HSRP),
+                              (wanted.helper_addresses, Feature.IP_ROUTING)):
+            if used:
+                _feature(ctx, device, feature)
+        for group in wanted.hsrp:
+            if group.track_interface is not None:
+                _check_interface(device, group.track_interface)
+        return Patch(devices={device.id: _updated_interface(
+            device, self.interface, acl_in=wanted.acl_in, acl_out=wanted.acl_out,
+            nat=wanted.nat, helper_addresses=list(wanted.helper_addresses),
+            hsrp=[g.model_dump() for g in wanted.hsrp])})
 
 
 # --- VLANs and project -------------------------------------------------------------------

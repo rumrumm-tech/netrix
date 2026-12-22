@@ -287,6 +287,290 @@ def _finding_texts() -> dict[str, tuple[str, str]]:
     }
 
 
+def _service_finding_texts() -> dict[str, tuple[str, str]]:
+    return {
+        "dhcp_no_server": (
+            QCoreApplication.translate("Findings", "No DHCP server answers in this network."),
+            QCoreApplication.translate(
+                "Findings",
+                "Add a DHCP pool for this network to its router, or set ip helper-address on "
+                "the router interface.",
+            ),
+        ),
+        "dhcp_no_pool": (
+            QCoreApplication.translate(
+                "Findings",
+                "{server} is a DHCP server but has no pool for this network.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Add a pool whose network matches the router interface of this device.",
+            ),
+        ),
+        "dhcp_exhausted": (
+            QCoreApplication.translate(
+                "Findings",
+                "The DHCP pool {pool} on {server} has no free address left.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Exclude fewer addresses or use a larger network.",
+            ),
+        ),
+        "dhcp_blocked": (
+            QCoreApplication.translate(
+                "Findings",
+                "An access list on the router interface blocks the DHCP request.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Permit UDP port 67 (bootps) from any to any in the inbound list.",
+            ),
+        ),
+        "dhcp_relay_unreachable": (
+            QCoreApplication.translate(
+                "Findings",
+                "{relay} forwards DHCP requests, but the server does not answer.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Check the ip helper-address and the routes in both directions.",
+            ),
+        ),
+        "dhcp_pool_no_router": (
+            QCoreApplication.translate(
+                "Findings",
+                "The DHCP pool {pool} gives out no default gateway.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Set the default gateway, otherwise clients cannot leave their network.",
+            ),
+        ),
+        "dhcp_router_outside_pool": (
+            QCoreApplication.translate(
+                "Findings",
+                "The default gateway {router} of pool {pool} is not in {network}.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "The gateway must be an address in the network of the pool.",
+            ),
+        ),
+        "dhcp_router_unknown": (
+            QCoreApplication.translate(
+                "Findings",
+                "No interface has the default gateway {router} of pool {pool}.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Use the address of the router interface in this network.",
+            ),
+        ),
+        "dhcp_pool_unused": (
+            QCoreApplication.translate(
+                "Findings",
+                "The DHCP pool {pool} ({network}) matches none of my interfaces.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Check the network of the pool, or point ip helper-address to this router.",
+            ),
+        ),
+        "dhcp_static_in_range": (
+            QCoreApplication.translate(
+                "Findings",
+                "Pool {pool} may also give out fixed addresses: {addresses}.",
+            ),
+            QCoreApplication.translate("Findings", "Exclude these addresses from the pool."),
+        ),
+        "acl_undefined": (
+            QCoreApplication.translate(
+                "Findings",
+                "The access list {acl} does not exist, so nothing is filtered here.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Create the list or remove it from the interface.",
+            ),
+        ),
+        "acl_unused": (
+            QCoreApplication.translate(
+                "Findings",
+                "The access list {acl} is not used anywhere.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Apply it to an interface (in or out), or delete it.",
+            ),
+        ),
+        "acl_empty": (
+            QCoreApplication.translate("Findings", "The access list {acl} has no rules."),
+            QCoreApplication.translate(
+                "Findings",
+                "Add rules; an empty list lets everything through.",
+            ),
+        ),
+        "acl_denies_all": (
+            QCoreApplication.translate(
+                "Findings",
+                "The access list {acl} has no permit rule, so it blocks all traffic.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Add a permit rule at the end, for example permit ip any any.",
+            ),
+        ),
+        "acl_entry_shadowed": (
+            QCoreApplication.translate(
+                "Findings",
+                "ACL {acl}, rule {line} ({entry}) never matches: rule {earlier} "
+                "({earlier_entry}) comes first.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Move the more specific rule up, or delete it.",
+            ),
+        ),
+        "nat_no_rules": (
+            QCoreApplication.translate(
+                "Findings",
+                "Interfaces are marked for NAT, but there is no translation rule.",
+            ),
+            QCoreApplication.translate("Findings", "Add a PAT rule or a static translation."),
+        ),
+        "nat_no_inside": (
+            QCoreApplication.translate(
+                "Findings",
+                "NAT is set up, but no interface is marked as inside.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Mark the LAN interface as inside (ip nat inside).",
+            ),
+        ),
+        "nat_no_outside": (
+            QCoreApplication.translate(
+                "Findings",
+                "NAT is set up, but no interface is marked as outside.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Mark the Internet interface as outside (ip nat outside).",
+            ),
+        ),
+        "nat_acl_undefined": (
+            QCoreApplication.translate(
+                "Findings",
+                "The NAT rule uses access list {acl}, which does not exist.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Create a standard list that permits the inside network.",
+            ),
+        ),
+        "nat_pool_undefined": (
+            QCoreApplication.translate(
+                "Findings",
+                "The NAT rule uses pool {pool}, which does not exist.",
+            ),
+            QCoreApplication.translate("Findings", "Create the pool or use an interface."),
+        ),
+        "nat_interface_not_outside": (
+            QCoreApplication.translate(
+                "Findings",
+                "The NAT rule uses this interface, but it is not marked as outside.",
+            ),
+            QCoreApplication.translate("Findings", "Mark it as outside (ip nat outside)."),
+        ),
+        "nat_interface_no_address": (
+            QCoreApplication.translate(
+                "Findings",
+                "The NAT rule uses this interface, but it has no IP address.",
+            ),
+            QCoreApplication.translate("Findings", "Give it an address."),
+        ),
+        "hsrp_no_address": (
+            QCoreApplication.translate(
+                "Findings",
+                "HSRP group {group} needs an IP address on this interface.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Give the interface its own address; the virtual address is an extra one.",
+            ),
+        ),
+        "hsrp_outside_subnet": (
+            QCoreApplication.translate(
+                "Findings",
+                "The virtual address {address} of group {group} is not in {network}.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Use a free address of the interface's network.",
+            ),
+        ),
+        "hsrp_address_in_use": (
+            QCoreApplication.translate(
+                "Findings",
+                "The virtual address {address} is already the address of {owner} "
+                "{owner_interface}.",
+            ),
+            QCoreApplication.translate("Findings", "Use a free address that no device has."),
+        ),
+        "hsrp_track_unknown": (
+            QCoreApplication.translate(
+                "Findings",
+                "HSRP group {group} tracks {track}, which does not exist.",
+            ),
+            QCoreApplication.translate("Findings", "Choose an existing interface to track."),
+        ),
+        "hsrp_single_router": (
+            QCoreApplication.translate(
+                "Findings",
+                "HSRP group {group} has only one router in this network.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Set the same group and virtual address on a second router.",
+            ),
+        ),
+        "hsrp_address_mismatch": (
+            QCoreApplication.translate(
+                "Findings",
+                "Group {group} uses {address} here, but {peer} uses {peer_address}.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Use the same virtual address on all routers of the group.",
+            ),
+        ),
+        "hsrp_track_no_takeover": (
+            QCoreApplication.translate(
+                "Findings",
+                "If {track} fails, the priority drops to {lowered}, but {peers} does not take "
+                "over.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Turn on preempt on the other router and lower the priority below its "
+                "priority.",
+            ),
+        ),
+        "hsrp_gateway_not_virtual": (
+            QCoreApplication.translate(
+                "Findings",
+                "The gateway {gateway} is {router}'s own address, not the HSRP address.",
+            ),
+            QCoreApplication.translate(
+                "Findings",
+                "Use the virtual address {address}, so the device keeps working if {router} "
+                "fails.",
+            ),
+        ),
+    }
+
+
 _CABLE_KEYS = {"cable", "wanted"}
 
 
@@ -297,7 +581,7 @@ def finding_texts(finding: Finding) -> tuple[str, str]:
         params[key] = params[key].replace("_", " ")
     for key in _CABLE_KEYS & params.keys():
         params[key] = cable_name(CableType(params[key]))
-    texts = _finding_texts().get(finding.code)
+    texts = (_finding_texts() | _service_finding_texts()).get(finding.code)
     if texts is None:
         return finding.code, ""
     return _fill(texts[0], params), _fill(texts[1], params)
@@ -347,6 +631,60 @@ def _note_texts() -> dict[str, str]:
         ),
         "default_gateway": QCoreApplication.translate(
             "ConfigNotes", "Gateway the switch uses for its own management traffic."
+        ),
+        "ospf": QCoreApplication.translate(
+            "ConfigNotes",
+            "OSPF shares routes with the other routers. Process number: {process}.",
+        ),
+        "acl": QCoreApplication.translate(
+            "ConfigNotes",
+            "Access list {name}: rules are tried from top to bottom; whatever matches none "
+            "is denied.",
+        ),
+        "dhcp_excluded": QCoreApplication.translate(
+            "ConfigNotes",
+            "Addresses the DHCP server must not hand out.",
+        ),
+        "dhcp_pool": QCoreApplication.translate(
+            "ConfigNotes",
+            "DHCP server for {network}: PCs get their settings automatically.",
+        ),
+        "nat_static": QCoreApplication.translate(
+            "ConfigNotes",
+            "Static NAT: private address, then the public address it is reached at.",
+        ),
+        "nat_pool": QCoreApplication.translate("ConfigNotes", "Public addresses for dynamic NAT."),
+        "nat_overload": QCoreApplication.translate(
+            "ConfigNotes",
+            "PAT: every address in list {acl} shares one public address.",
+        ),
+        "nat_dynamic": QCoreApplication.translate(
+            "ConfigNotes",
+            "Dynamic NAT: every address in list {acl} gets its own public address.",
+        ),
+        "helper": QCoreApplication.translate(
+            "ConfigNotes",
+            "Forwards DHCP requests to a server in another network.",
+        ),
+        "acl_in": QCoreApplication.translate(
+            "ConfigNotes",
+            "Filters packets that enter this interface with list {name}.",
+        ),
+        "acl_out": QCoreApplication.translate(
+            "ConfigNotes",
+            "Filters packets that leave this interface with list {name}.",
+        ),
+        "nat_inside": QCoreApplication.translate("ConfigNotes", "NAT inside: the private side."),
+        "nat_outside": QCoreApplication.translate("ConfigNotes", "NAT outside: the public side."),
+        "hsrp": QCoreApplication.translate(
+            "ConfigNotes",
+            "HSRP group {group}: PCs use {address} as their gateway; the active router "
+            "answers for it.",
+        ),
+        "hsrp_track": QCoreApplication.translate(
+            "ConfigNotes",
+            "If {interface} fails, my priority drops by {decrement} so that the other "
+            "router takes over.",
         ),
     }
 

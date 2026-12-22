@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from netrix.core.config.generator import natural_key
 from netrix.core.library import DeviceRegistry
-from netrix.core.model import Device, Interface, Project
+from netrix.core.model import Device, HostConfig, Interface, Project
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,6 +77,7 @@ def address_rows(project: Project, registry: DeviceRegistry, *, all_ports: bool 
     """One row per interface with an address, a VLAN role, a cable or a description."""
     rows = []
     for device in _devices(project):
+        dhcp = isinstance(device.config, HostConfig) and device.config.dhcp
         for iface in sorted(device.interfaces.values(), key=lambda i: natural_key(i.name)):
             peer = _peer(project, device, iface)
             vlan = _vlan(iface)
@@ -86,7 +87,8 @@ def address_rows(project: Project, registry: DeviceRegistry, *, all_ports: bool 
             address = iface.ipv4
             rows.append(AddressRow(
                 device.hostname, _model(registry, device), iface.name,
-                str(address.ip) if address else "", str(address.netmask) if address else "",
+                str(address.ip) if address else ("DHCP" if dhcp and peer else ""),
+                str(address.netmask) if address else "",
                 f"/{address.network.prefixlen}" if address else "", vlan,
                 "up" if iface.admin_up else "shutdown", peer, iface.description or ""))
     return rows

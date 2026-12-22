@@ -45,6 +45,116 @@ router ospf {{ config.ospf.process_id }}
 {% endif %}
 {% endmacro %}
 
+{% macro acls(config) %}
+{% if has_feature("acl") %}
+{% for acl in config.acls %}
+!@note:acl name={{ acl.name }}
+{% if acl.is_numbered %}
+{% if acl.remark %}
+access-list {{ acl.name }} remark {{ acl.remark }}
+{% endif %}
+{% for entry in acl.entries %}
+access-list {{ acl.name }} {{ entry | acl_entry(acl.kind) }}
+{% endfor %}
+{% else %}
+ip access-list {{ acl.kind }} {{ acl.name }}
+{% if acl.remark %}
+ remark {{ acl.remark }}
+{% endif %}
+{% for entry in acl.entries %}
+ {{ entry | acl_entry(acl.kind) }}
+{% endfor %}
+ exit
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% macro dhcp(config) %}
+{% if has_feature("dhcp_server") and config.dhcp.pools %}
+{% if config.dhcp.excluded %}
+!@note:dhcp_excluded
+{% for range in config.dhcp.excluded %}
+ip dhcp excluded-address {{ range.first }}{% if range.last != range.first %} {{ range.last }}{% endif %}
+
+{% endfor %}
+{% endif %}
+{% for pool in config.dhcp.pools %}
+!@note:dhcp_pool network={{ pool.network }}
+ip dhcp pool {{ pool.name }}
+ network {{ pool.network.network_address }} {{ pool.network.netmask }}
+{% if pool.default_router %}
+ default-router {{ pool.default_router }}
+{% endif %}
+{% if pool.dns_server %}
+ dns-server {{ pool.dns_server }}
+{% endif %}
+{% if pool.domain_name %}
+ domain-name {{ pool.domain_name }}
+{% endif %}
+ exit
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% macro nat(config) %}
+{% if has_feature("nat") %}
+{% if config.nat.static %}
+!@note:nat_static
+{% for static in config.nat.static %}
+ip nat inside source static {{ static.inside_local }} {{ static.inside_global }}
+{% endfor %}
+{% endif %}
+{% for pool in config.nat.pools %}
+!@note:nat_pool name={{ pool.name }}
+ip nat pool {{ pool.name }} {{ pool.first }} {{ pool.last }} netmask {{ pool.prefix_length | netmask }}
+{% endfor %}
+{% for rule in config.nat.rules %}
+!@note:{{ "nat_overload" if rule.overload else "nat_dynamic" }} acl={{ rule.acl }}
+ip nat inside source list {{ rule.acl }} {{ "interface " ~ rule.interface if rule.interface else "pool " ~ rule.pool }}{{ " overload" if rule.overload else "" }}
+
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
+{% macro services(iface) %}
+{% if iface.helper_addresses %}
+!@note:helper
+{% for address in iface.helper_addresses %}
+ ip helper-address {{ address }}
+{% endfor %}
+{% endif %}
+{% if has_feature("acl") and iface.acl_in %}
+!@note:acl_in name={{ iface.acl_in }}
+ ip access-group {{ iface.acl_in }} in
+{% endif %}
+{% if has_feature("acl") and iface.acl_out %}
+!@note:acl_out name={{ iface.acl_out }}
+ ip access-group {{ iface.acl_out }} out
+{% endif %}
+{% if has_feature("nat") and iface.nat %}
+!@note:nat_{{ iface.nat }}
+ ip nat {{ iface.nat }}
+{% endif %}
+{% if has_feature("hsrp") %}
+{% for group in iface.hsrp %}
+!@note:hsrp group={{ group.group }}|address={{ group.virtual_ip }}
+ standby {{ group.group }} ip {{ group.virtual_ip }}
+{% if group.priority != 100 %}
+ standby {{ group.group }} priority {{ group.priority }}
+{% endif %}
+{% if group.preempt %}
+ standby {{ group.group }} preempt
+{% endif %}
+{% if group.track_interface %}
+!@note:hsrp_track interface={{ group.track_interface }}|decrement={{ group.track_decrement }}
+ standby {{ group.group }} track {{ group.track_interface }}{{ " " ~ group.track_decrement if group.track_decrement != 10 else "" }}
+
+{% endif %}
+{% endfor %}
+{% endif %}
+{% endmacro %}
+
 {% macro footer() %}
 {% if mode_commands %}
 end

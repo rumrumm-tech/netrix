@@ -10,7 +10,7 @@ import uuid
 from ipaddress import IPv4Address
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QPoint, Qt, QTimer
+from PySide6.QtCore import QDateTime, QEvent, QLocale, QPoint, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QCloseEvent, QColor, QKeySequence
 from PySide6.QtWidgets import (
     QApplication,
@@ -40,6 +40,7 @@ from netrix.app.commands import (
 from netrix.app.commands import MoveDevices as MoveDevicesCommand
 from netrix.app.image_import import AddRecognizedTopology, ProposedDevice
 from netrix.app.project_service import ProjectService
+from netrix.app.recovery import RecoveredWork, RecoveryStore
 from netrix.app.settings import Language, Settings, SettingsStore, UserMode
 from netrix.core.analysis.cabling import (
     CablingError,
@@ -47,7 +48,8 @@ from netrix.core.analysis.cabling import (
     free_ports,
     recommend_cable,
 )
-from netrix.core.analysis.routing import Network, Ping, Trace
+from netrix.core.analysis.dhcp import simulate
+from netrix.core.analysis.routing import Ping, Trace
 from netrix.core.config import ConfigGenerator, GenerationError
 from netrix.core.config.generator import natural_key
 from netrix.core.io.files import atomic_write_text
@@ -56,11 +58,13 @@ from netrix.core.io.running_config import split_configs
 from netrix.core.library import DeviceRegistry
 from netrix.core.model import Device, Endpoint, Interface, Point
 from netrix.core.model.patch import ChangeSet
+from netrix.core.model.services import Protocol
 from netrix.core.validation import Finding, Severity, summarize, validate
 from netrix.core.vision import recognize as vision
 from netrix.core.vision.recognize import Recognition
 from netrix.gui import export
-from netrix.gui.analysis_text import matrix_text, ping_text, routing_table_text
+from netrix.gui.analysis_text import matrix_text, ping_text, routing_table_text, services_text
+from netrix.gui.autosave import AutoSaver
 from netrix.gui.bridge import ProjectBridge
 from netrix.gui.canvas.items import DeviceItem, snap
 from netrix.gui.canvas.view import TopologyScene, TopologyView
@@ -68,6 +72,7 @@ from netrix.gui.dialogs.cli_import import CliImportDialog
 from netrix.gui.dialogs.image_import import ImageImportDialog
 from netrix.gui.dialogs.ping import PingDialog
 from netrix.gui.dialogs.routing import RoutingDialog
+from netrix.gui.dialogs.services import ServicesDialog
 from netrix.gui.explain import render_config
 from netrix.gui.i18n import LanguageManager
 from netrix.gui.icons import app_icon, icon_path
@@ -94,6 +99,7 @@ class MainWindow(QMainWindow):
         registry: DeviceRegistry,
         *,
         service: ProjectService | None = None,
+        recovery: RecoveryStore | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -103,11 +109,14 @@ class MainWindow(QMainWindow):
         self.registry = registry
         self.service = service or ProjectService(registry)
         self.bridge = ProjectBridge(self.service, self)
+        self.autosaver = AutoSaver(self.service, self.bridge, recovery, self) \
+            if recovery is not None else None
         self._connect_source: tuple[uuid.UUID, str] | None = None
         self.generator = ConfigGenerator(registry)
         self.findings: list[Finding] = []
         self._cli_scope: list[uuid.UUID] | None = None
         self.routing_dialog: RoutingDialog | None = None
+        self.services_dialog: ServicesDialog | None = None
         self.pt_guide_box: QMessageBox | None = None
         self._analysis_timer = QTimer(self)
         self._analysis_timer.setSingleShot(True)
@@ -142,12 +151,7 @@ class MainWindow(QMainWindow):
         self._create_actions()
         self._create_menus()
         self._create_toolbar()
-        self.zoom_label = QLabel(self)
-        self.mode_label = QLabel(self)
-        self.findings_label = QLabel(self)
-        self.statusBar().addPermanentWidget(self.findings_label)
-        self.statusBar().addPermanentWidget(self.mode_label)
-        self.statusBar().addPermanentWidget(self.zoom_label)
+        self._create_status_labels()
         self._wire()
         self.scene.reset(self.service.project)
         self.vlan_panel.show_project(self.service.project)
@@ -155,6 +159,14 @@ class MainWindow(QMainWindow):
         self.refresh_analysis()
 
     # --- construction ------------------------------------------------------------------
+
+    def _create_status_labels(self) -> None:
+        self.zoom_label = QLabel(self)
+        self.mode_label = QLabel(self)
+        self.findings_label = QLabel(self)
+        self.statusBar().addPermanentWidget(self.findings_label)
+        self.statusBar().addPermanentWidget(self.mode_label)
+        self.statusBar().addPermanentWidget(self.zoom_label)
 
     def _dock(self, name: str, widget: QWidget, area: Qt.DockWidgetArea) -> QDockWidget:
         dock = QDockWidget(self)
@@ -198,6 +210,7 @@ class MainWindow(QMainWindow):
         self.act_analyze = self._action(sp.SP_BrowserReload, "F5")
         self.act_generate = self._action(sp.SP_FileDialogDetailedView, "F6")
         self.act_route_table = self._action(None, "F7")
+        self.act_services = self._action(None, "F8")
         self.act_ping = self._action(sp.SP_MediaPlay, "Ctrl+P")
         self.act_matrix = self._action(None, "Ctrl+Shift+P")
         self.act_undo = self._action(sp.SP_ArrowBack, keys.Undo)
@@ -264,7 +277,8 @@ class MainWindow(QMainWindow):
         self.menu_tools = bar.addMenu("")
         self.menu_tools.addActions([self.act_analyze, self.act_generate])
         self.menu_tools.addSeparator()
-        self.menu_tools.addActions([self.act_route_table, self.act_ping, self.act_matrix])
+        self.menu_tools.addActions([self.act_route_table, self.act_services, self.act_ping,
+                                    self.act_matrix])
         self.menu_settings = bar.addMenu("")
         self.menu_language = QMenu(self)
         self.menu_language.addActions(list(self.act_lang.values()))
@@ -326,9 +340,11 @@ class MainWindow(QMainWindow):
         self.act_analyze.triggered.connect(self.analyze)
         self.act_generate.triggered.connect(self.generate_config)
         self.act_route_table.triggered.connect(self.show_routing_table)
+        self.act_services.triggered.connect(self.show_services)
         self.act_ping.triggered.connect(self.ping)
         self.act_matrix.triggered.connect(self.reachability_matrix)
         self.properties_panel.routing_requested.connect(self.open_routing_dialog)
+        self.properties_panel.services_requested.connect(self.open_services_dialog)
         self.output_panel.finding_activated.connect(self.focus_device)
         self.act_import_files.triggered.connect(self.import_config_files)
         self.act_import_paste.triggered.connect(self.paste_config)
@@ -383,6 +399,8 @@ class MainWindow(QMainWindow):
         self.scene.highlight_links({})
         if self.routing_dialog is not None:
             self.routing_dialog.refresh(self.service.project)
+        if self.services_dialog is not None:
+            self.services_dialog.refresh(self.service.project)
         self._analysis_timer.start()
 
     def _selection_changed(self) -> None:
@@ -534,6 +552,44 @@ class MainWindow(QMainWindow):
         self.settings.add_recent(str(path))
         self._store.save(self.settings)
         return True
+
+    def ask_recovery(self, work: RecoveredWork) -> bool | None:
+        """Offer unsaved work from a crash. True: open it, False: delete it, None: later."""
+        name = work.original.name if work.original is not None else work.project.name
+        when = QLocale().toString(QDateTime.fromSecsSinceEpoch(int(work.saved_at.timestamp())),
+                                  QLocale.FormatType.ShortFormat)
+        box = QMessageBox(QMessageBox.Icon.Question, APP_NAME, self.tr(
+            "Netrix did not close properly last time. Unsaved work was found:\n\n"
+            "%1 (%2 devices, autosaved %3)\n\nDo you want to recover it?")
+            .replace("%1", name).replace("%2", str(len(work.project.devices)))
+            .replace("%3", when), parent=self)
+        recover = box.addButton(self.tr("Recover"), QMessageBox.ButtonRole.AcceptRole)
+        delete = box.addButton(self.tr("Delete"), QMessageBox.ButtonRole.DestructiveRole)
+        later = box.addButton(self.tr("Ask Later"), QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(recover)
+        box.setEscapeButton(later)
+        box.exec()
+        clicked = box.clickedButton()
+        return True if clicked is recover else False if clicked is delete else None
+
+    def offer_recovery(self) -> bool:
+        """After a crash: let the user get unsaved work back. True if some was opened."""
+        if self.autosaver is None:
+            return False
+        for work in self.autosaver.orphans():
+            answer = self.ask_recovery(work)
+            if answer is False:
+                self.autosaver.store.discard(work.file)
+            elif answer:
+                self.service.restore(work.project, work.original)
+                self._project_replaced()
+                self.autosaver.write_now()  # safe in this window's file before the old one goes
+                self.autosaver.store.discard(work.file)
+                self.statusBar().showMessage(
+                    self.tr("Work recovered. Save the project to keep it."),
+                    STATUS_TIMEOUT_MS * 2)
+                return True
+        return False
 
     def _project_replaced(self) -> None:
         self.scene.reset(self.service.project)
@@ -867,6 +923,16 @@ class MainWindow(QMainWindow):
         self.routing_dialog = dialog
         dialog.show()
 
+    def open_services_dialog(self, device_id: uuid.UUID) -> None:
+        if self.services_dialog is not None:
+            self.services_dialog.close()
+        dialog = ServicesDialog(self.service.project, self.registry, device_id, self)
+        dialog.command_requested.connect(self.run_command)
+        dialog.input_error.connect(self._show_error)
+        dialog.finished.connect(lambda _code: setattr(self, "services_dialog", None))
+        self.services_dialog = dialog
+        dialog.show()
+
     def _selected_device(self) -> Device | None:
         selected, _links = self.scene.selected_ids()
         if len(selected) != 1:
@@ -884,12 +950,16 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(self.tr("Select one device to see its routing table."),
                                          STATUS_TIMEOUT_MS)
             return
-        self._show_analysis(routing_table_text(Network(self.service.project), device))
+        self._show_analysis(routing_table_text(simulate(self.service.project), device))
 
-    def ask_ping(self) -> tuple[uuid.UUID, IPv4Address] | None:
+    def show_services(self) -> None:
+        self._show_analysis(services_text(simulate(self.service.project)))
+
+    def ask_ping(self) -> tuple[uuid.UUID, IPv4Address, Protocol, int | None] | None:
         """Ask for source and destination (tests replace this)."""
         selected = self._selected_device()
-        dialog = PingDialog(self.service.project, selected.id if selected else None, self)
+        project = simulate(self.service.project).project  # with DHCP addresses
+        dialog = PingDialog(project, selected.id if selected else None, self)
         if dialog.exec() != PingDialog.DialogCode.Accepted:
             return None
         choice = dialog.choice()
@@ -902,13 +972,14 @@ class MainWindow(QMainWindow):
         if choice is not None:
             self.run_ping(*choice)
 
-    def run_ping(self, source_id: uuid.UUID, destination: IPv4Address) -> Ping | None:
-        project = self.service.project
+    def run_ping(self, source_id: uuid.UUID, destination: IPv4Address,
+                 protocol: Protocol = Protocol.ICMP, port: int | None = None) -> Ping | None:
+        network = simulate(self.service.project)
+        project = network.project
         source = project.devices.get(source_id)
         if source is None:
             return None
-        network = Network(project)
-        result = network.ping(source, destination)
+        result = network.ping(source, destination, protocol, port)
         self._show_analysis(ping_text(result, project, source, destination))
         colours: dict[uuid.UUID, QColor] = {}
         traces = [result.there] if result.back is None else [result.there, result.back]
@@ -917,7 +988,11 @@ class MainWindow(QMainWindow):
             for link_id in self._path_links(trace):
                 colours.setdefault(link_id, colour)
         self.scene.highlight_links(colours)
-        message = self.tr("Ping succeeded.") if result.ok else self.tr("Ping failed.")
+        if protocol is Protocol.ICMP:
+            message = self.tr("Ping succeeded.") if result.ok else self.tr("Ping failed.")
+        else:
+            message = self.tr("The connection works.") if result.ok else self.tr(
+                "The connection fails.")
         self.statusBar().showMessage(message, STATUS_TIMEOUT_MS)
         return result
 
@@ -939,14 +1014,15 @@ class MainWindow(QMainWindow):
         return found
 
     def reachability_matrix(self) -> None:
-        project = self.service.project
+        network = simulate(self.service.project)
+        project = network.project
         hosts = sorted((d for d in project.devices.values() if d.config.kind == "host"),
                        key=lambda d: natural_key(d.hostname))
         if len(hosts) < 2:
             self.statusBar().showMessage(self.tr("Add at least two end devices."),
                                          STATUS_TIMEOUT_MS)
             return
-        text, _ok, _total = matrix_text(Network(project), project, hosts)
+        text, _ok, _total = matrix_text(network, project, hosts)
         self._show_analysis(text)
 
     def focus_device(self, device_id: uuid.UUID) -> None:
@@ -1046,6 +1122,7 @@ class MainWindow(QMainWindow):
             self.act_analyze: self.tr("&Analyze Topology"),
             self.act_generate: self.tr("&Generate Configuration"),
             self.act_route_table: self.tr("&Routing Table"),
+            self.act_services: self.tr("&Service Status (DHCP, HSRP, NAT, ACL)"),
             self.act_ping: self.tr("&Ping…"),
             self.act_matrix: self.tr("Reachability &Matrix"),
             self.act_quit: self.tr("&Quit"), self.act_about: self.tr("&About Netrix"),
@@ -1079,6 +1156,8 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self._store.save(self.settings)
+        if self.autosaver is not None:
+            self.autosaver.close()
         self.bridge.detach()
         super().closeEvent(event)
 
