@@ -24,6 +24,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 BASE_URL = "https://github.com/rumrumm-tech/netrix/releases/download"
+# Keys that must never sign the repository again.
+RETIRED_KEYS = frozenset({"9F7EC934B48ACD116E02CC3F951F220FC8E011CB"})
 
 
 def packages_entry(deb: Path, tag: str) -> str:
@@ -54,6 +56,19 @@ def sources_file(public_key: str, base_url: str = BASE_URL) -> str:
             f"Signed-By:\n{key}\n")
 
 
+def check_key(listing: str) -> None:
+    """Stop unless ``gpg --list-secret-keys --with-colons`` shows one key that is not retired.
+
+    Every key in the secret would end up trusted by users, so an old one must not tag along.
+    """
+    rows = [line.split(":") for line in listing.splitlines()]
+    keys = [rows[i + 1][9] for i, row in enumerate(rows) if row[0] == "sec"]
+    if RETIRED_KEYS.intersection(keys):
+        sys.exit("APT_SIGNING_KEY contains a retired key: create a new one (docs/apt-deposu.md)")
+    if len(keys) != 1:
+        sys.exit(f"APT_SIGNING_KEY must contain exactly one key, found {len(keys)}")
+
+
 def build(deb: Path, tag: str, out: Path, private_key: str, base_url: str = BASE_URL) -> None:
     out.mkdir(parents=True, exist_ok=True)
     packages = packages_entry(deb, tag).encode()
@@ -67,6 +82,7 @@ def build(deb: Path, tag: str, out: Path, private_key: str, base_url: str = BASE
 
         try:
             gpg("--import", data=private_key)
+            check_key(gpg("--list-secret-keys", "--with-colons", "--with-fingerprint"))
             signed = gpg("--digest-algo", "SHA256", "--clearsign",
                          data=release_file(files, datetime.now(UTC)))
             public_key = gpg("--armor", "--export")
