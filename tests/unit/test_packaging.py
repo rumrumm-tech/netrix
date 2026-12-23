@@ -126,3 +126,21 @@ def test_deb_ships_the_apt_source_only_when_there_is_one(make_deb):
     conffiles = subprocess.run(["dpkg-deb", "--info", str(deb), "conffiles"], check=True,
                                capture_output=True, text=True).stdout
     assert conffiles.strip() == path
+
+
+def test_only_one_key_that_is_not_retired_may_sign(tmp_path, make_deb, signing_key, monkeypatch):
+    repo = load("apt_repo")
+    deb = make_deb("1.1.0")
+    repo.build(deb, "v1.1.0", tmp_path / "ok", signing_key)
+    seen: list[str] = []
+    with monkeypatch.context() as patch:
+        patch.setattr(repo, "check_key", seen.append)
+        repo.build(deb, "v1.1.0", tmp_path / "seen", signing_key)
+    listing = seen[0]
+    with pytest.raises(SystemExit, match="found 2"):
+        repo.check_key(listing + listing)
+    fingerprint = next(row.split(":")[9] for row in listing.splitlines() if row[:3] == "fpr")
+    monkeypatch.setattr(repo, "RETIRED_KEYS", {fingerprint})
+    with pytest.raises(SystemExit, match="retired"):
+        repo.build(deb, "v1.1.0", tmp_path / "no", signing_key)
+    assert not (tmp_path / "no/InRelease").exists()
