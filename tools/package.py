@@ -72,6 +72,12 @@ def make_deb() -> Path:
         dst.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst / ("netrix.xml" if src.name == "netrix-mime.xml" else src.name))
     (share / "doc" / "netrix" / "LICENSE").rename(share / "doc" / "netrix" / "copyright")
+    # Written by the release workflow; lets apt find later versions (docs/apt-deposu.md).
+    apt_source = ROOT / "packaging" / "linux" / "netrix.sources"
+    if apt_source.exists():
+        sources_dir = root / "etc" / "apt" / "sources.list.d"
+        sources_dir.mkdir(parents=True)
+        shutil.copy2(apt_source, sources_dir)
     size_kb = sum(p.stat().st_size for p in root.rglob("*") if p.is_file()) // 1024
     debian = root / "DEBIAN"
     debian.mkdir()
@@ -84,6 +90,9 @@ def make_deb() -> Path:
         " Design networks by drag and drop, check addressing, VLANs and routing,\n"
         " and generate Cisco IOS configuration. Turkish and English interface.\n",
         encoding="utf-8")
+    if apt_source.exists():
+        (debian / "conffiles").write_text("/etc/apt/sources.list.d/netrix.sources\n",
+                                          encoding="utf-8")
     postinst = debian / "postinst"
     postinst.write_text(
         "#!/bin/sh\nset -e\n"
