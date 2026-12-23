@@ -1,0 +1,66 @@
+name: Apt repository
+
+# Points the apt repository (assets of the release tagged "apt") at the .deb of the latest
+# release. Runs after every release, when these files change on main, and by hand.
+# Needs the repository secret APT_SIGNING_KEY; see docs/apt-deposu.md.
+
+on:
+  workflow_call:
+    secrets:
+      APT_SIGNING_KEY:
+        required: false
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/apt.yml, tools/apt_repo.py]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apt-repository
+
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the latest .deb
+        id: latest
+        run: |
+          tag="$(gh release view --json tagName --jq .tagName)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gh release download "$tag" --dir deb --pattern '*_amd64.deb' --pattern SHA256SUMS.txt
+          cd deb && sha256sum --check --ignore-missing SHA256SUMS.txt
+      - name: Build and sign the index
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: python3 tools/apt_repo.py deb/*_amd64.deb "$TAG" apt
+      - name: Publish the index
+        run: |
+          if ! gh release view apt >/dev/null 2>&1; then
+            gh release create apt --latest=false --prerelease \
+              --title "apt deposu / apt repository" --notes-file docs/apt-release-notes.md
+          fi
+          # InRelease last: it names the hashes of the other files.
+          gh release upload apt apt/Packages apt/Packages.gz apt/netrix.sources --clobber
+          gh release upload apt apt/InRelease --clobber
+      - name: Check that apt sees the new version
+        env:
+          TAG: ${{ steps.latest.outputs.tag }}
+        run: |
+          url="https://github.com/$GITHUB_REPOSITORY/releases/download/apt/netrix.sources"
+          for wait in 5 20 60 0; do
+            if sudo curl -fsSLo /etc/apt/sources.list.d/netrix.sources "$url" \
+               && sudo apt-get update --error-on=any \
+                    -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/netrix.sources \
+                    -o Dir::Etc::sourceparts=/dev/null \
+               && apt-cache policy netrix | tee /dev/stderr | grep -qF "Candidate: ${TAG#v}"; then
+              exit 0
+            fi
+            sleep "$wait"
+          done
+          exit 1

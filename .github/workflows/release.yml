@@ -50,6 +50,17 @@ jobs:
       - name: Windows installer and zip
         if: runner.os == 'Windows'
         run: python tools/package.py setup zip
+      - name: Apt source for the .deb
+        if: runner.os == 'Linux'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Shipped in the package, so that later versions arrive through apt.
+          if gh release view apt >/dev/null 2>&1; then
+            gh release download apt --pattern netrix.sources --dir packaging/linux
+          else
+            echo "::warning::No apt repository yet: the .deb will not add it (docs/apt-deposu.md)"
+          fi
       - name: Debian package and zip
         if: runner.os == 'Linux'
         run: python tools/package.py deb zip
@@ -90,3 +101,9 @@ jobs:
           else
             gh release create "$GITHUB_REF_NAME" files/* --title "$title" "${args[@]}"
           fi
+
+  apt:
+    needs: publish
+    uses: ./.github/workflows/apt.yml
+    secrets:
+      APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}

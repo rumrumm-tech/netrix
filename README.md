@@ -18,11 +18,25 @@ designing and analysing network topologies and generating Cisco IOS configuratio
 
 - **Windows:** `Netrix-<sürüm>-setup.exe` (kurulum) ya da `Netrix-<sürüm>-windows-x64.zip`
   (kurulumsuz, zip'i açıp `netrix.exe`'yi çalıştırın).
-- **Linux (Debian/Ubuntu):** `netrix_<sürüm>_amd64.deb` → `sudo apt install ./netrix_*.deb`
+- **Linux (Ubuntu 22.04+ / Debian 12+):** aşağıdaki apt deposu (önerilir) ya da
+  `netrix_<sürüm>_amd64.deb` → `sudo apt install ./netrix_*.deb`
 - **Linux (diğer):** `Netrix-<sürüm>-linux-x64.zip` → açıp `netrix` dosyasını çalıştırın.
 
 `SHA256SUMS` dosyası ile indirdiğiniz dosyayı doğrulayabilirsiniz. The Releases page has a
 Windows installer, a portable Windows zip, a Debian package and a Linux zip.
+
+### apt deposu / apt repository
+
+Bir kez ekleyin / add it once:
+
+```bash
+sudo wget -O /etc/apt/sources.list.d/netrix.sources https://github.com/rumrumm-tech/netrix/releases/download/apt/netrix.sources
+sudo apt update
+sudo apt install netrix
+```
+
+Sonraki sürümler sistem güncellemeleriyle gelir / later versions arrive with system updates:
+`sudo apt update && sudo apt upgrade`.
 
 ## Özellikler / Features
 
